@@ -1,0 +1,89 @@
+'use server';
+
+import { revalidateTag } from 'next/cache';
+import { redirect } from 'next/navigation';
+
+import { ApiError, strapiFetch, TAGS } from '@/lib/api';
+import { requireRole } from '@/lib/session';
+import { STAFF_ROLES } from '@/lib/roles';
+import type { ActionState, CourseDetail } from '@/lib/types';
+
+const asString = (value: FormDataEntryValue | null) => (typeof value === 'string' ? value.trim() : '');
+
+const failure = (error: unknown, fallback: string): ActionState => ({
+  ok: false,
+  message: error instanceof ApiError ? error.message : fallback,
+});
+
+/**
+ * Course mutations. Every action re-checks the role before it calls Strapi, and
+ * Strapi checks role + ownership again. The UI guard is a convenience; the two
+ * server checks are the actual access control.
+ */
+export async function createCourseAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireRole(STAFF_ROLES);
+
+  const title = asString(formData.get('title'));
+  if (!title) return { ok: false, message: 'A course title is required' };
+
+  let created: CourseDetail;
+  try {
+    const response = await strapiFetch<{ data: CourseDetail }>('/courses', {
+      method: 'POST',
+      body: {
+        title,
+        description: asString(formData.get('description')),
+        coverImageUrl: asString(formData.get('coverImageUrl')),
+      },
+    });
+    created = response.data;
+  } catch (error) {
+    return failure(error, 'Could not create the course');
+  }
+
+  revalidateTag(TAGS.courses);
+  redirect(`/manage/courses/${created.id}`);
+}
+
+export async function updateCourseAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireRole(STAFF_ROLES);
+
+  const courseId = asString(formData.get('courseId'));
+  const title = asString(formData.get('title'));
+
+  if (!courseId) return { ok: false, message: 'Missing course reference' };
+  if (!title) return { ok: false, message: 'A course title is required' };
+
+  try {
+    await strapiFetch(`/courses/${courseId}`, {
+      method: 'PUT',
+      body: {
+        title,
+        description: asString(formData.get('description')),
+        coverImageUrl: asString(formData.get('coverImageUrl')),
+      },
+    });
+  } catch (error) {
+    return failure(error, 'Could not save the course');
+  }
+
+  revalidateTag(TAGS.courses);
+  revalidateTag(TAGS.course(courseId));
+  return { ok: true, message: 'Course saved' };
+}
+
+export async function deleteCourseAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireRole(STAFF_ROLES);
+
+  const courseId = asString(formData.get('courseId'));
+  if (!courseId) return { ok: false, message: 'Missing course reference' };
+
+  try {
+    await strapiFetch(`/courses/${courseId}`, { method: 'DELETE' });
+  } catch (error) {
+    return failure(error, 'Could not delete the course');
+  }
+
+  revalidateTag(TAGS.courses);
+  redirect('/manage');
+}
