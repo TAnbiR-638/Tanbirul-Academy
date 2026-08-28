@@ -46,6 +46,7 @@ backend/                 Strapi 5 application
     policies/has-role.js The route-level role gate
     utils/               Ownership helpers, response DTOs, populate presets, slugify
   config/                server, database, middlewares, plugins
+  database/migrations/   Data repairs Strapi runs once each on boot (see below)
 
 frontend/                Next.js application
   src/
@@ -89,17 +90,41 @@ node -e "console.log(require('crypto').randomBytes(16).toString('base64'))"
 
 On first boot the backend:
 
-1. creates the four LMS roles (`admin`, `content_manager`, `instructor`, `student`),
-2. writes the permission matrix from `src/rbac/permissions.js` into Strapi's permission table,
-3. creates the first Admin account (there would otherwise be no way in, since only an
+1. syncs its schema (Strapi generates the tables from the content-type definitions),
+2. runs any unapplied file in `database/migrations/`,
+3. creates the four LMS roles (`admin`, `content_manager`, `instructor`, `student`),
+4. writes the permission matrix from `src/rbac/permissions.js` into Strapi's permission table,
+5. creates the first Admin account (there would otherwise be no way in, since only an
    Admin can grant the Admin role),
-4. seeds demo courses, lessons, quizzes and blog posts when `SEED_DEMO_DATA=true`.
+6. seeds demo courses, lessons, quizzes and blog posts when `SEED_DEMO_DATA=true`.
 
 The seed is idempotent: the admin is only created when no admin exists, and the demo
 content only when there are no courses.
 
 Strapi's own admin UI is at http://localhost:1337/admin if you want to inspect the data.
 It is not part of the product - the LMS admin panel is the Next.js `/admin` route.
+
+### Database migrations
+
+Strapi owns the schema, so `backend/database/migrations/` holds **data** migrations only -
+repairs for rows that a schema sync cannot fix by itself:
+
+| Migration                             | Repairs                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| `...01.backfill-lesson-progress-course` | Progress rows with no `course` link, from before the link was denormalized |
+| `...02.backfill-blog-post-published-date` | Published posts with an empty `publishedDate`                          |
+| `...03.backfill-missing-slugs`         | Courses and blog posts with an empty `slug`                              |
+
+Strapi runs each file once, in filename order, and records it in the `strapi_migrations`
+table - there is no separate migrate command. To see what has run:
+
+```sql
+select name, time from strapi_migrations order by time desc;
+```
+
+Every file guards on the tables existing, only touches rows that are actually broken, and
+uses Knex query building rather than raw SQL so it behaves the same on SQLite and Postgres.
+`backend/database/migrations/README.md` covers the conventions and how to add one.
 
 ### 2. Frontend (Next.js) - port 3000
 
@@ -273,6 +298,16 @@ All paths are prefixed with `/api`. "Staff" means Admin, Content Manager or Inst
    | `SEED_DEMO_DATA` | `true` for a demo deployment, `false` once real content exists |
 
    `HOST` and `PORT` are provided by Railway.
+
+Each deploy boots Strapi, which syncs the schema and applies any new file in
+`database/migrations/` before serving traffic - no migrate step to run by hand.
+
+To move local SQLite content into the Railway Postgres instead of reseeding, create a
+transfer token in the deployed admin UI and run from `backend/`:
+
+```bash
+npx strapi transfer --to https://your-backend.up.railway.app/admin
+```
 
 ### Frontend on Vercel
 
