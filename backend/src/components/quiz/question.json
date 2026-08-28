@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_quiz_questions",
+  "info": {
+    "displayName": "Question",
+    "description": "One MCQ question: a prompt, its options and the index of the correct option."
+  },
+  "options": {},
+  "attributes": {
+    "prompt": {
+      "type": "string",
+      "required": true
+    },
+    "options": {
+      "type": "json",
+      "required": true
+    },
+    "correctIndex": {
+      "type": "integer",
+      "required": true,
+      "min": 0,
+      "default": 0
+    }
+  }
+}

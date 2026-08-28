@@ -1,0 +1,43 @@
+{
+  "kind": "collectionType",
+  "collectionName": "quizzes",
+  "info": {
+    "singularName": "quiz",
+    "pluralName": "quizzes",
+    "displayName": "Quiz",
+    "description": "One MCQ quiz per course. correctIndex never leaves the server for a student."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "default": "Course quiz"
+    },
+    "passingScore": {
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "max": 100
+    },
+    "questions": {
+      "type": "component",
+      "component": "quiz.question",
+      "repeatable": true
+    },
+    "course": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::course.course",
+      "inversedBy": "quiz"
+    },
+    "attempts": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::quiz-attempt.quiz-attempt",
+      "mappedBy": "quiz"
+    }
+  }
+}
