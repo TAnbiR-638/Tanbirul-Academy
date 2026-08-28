@@ -1,0 +1,3 @@
+# Strapi's bundled upload provider needs this folder to exist at boot.
+# This project stores cover images as plain URLs, so nothing is uploaded here -
+# the folder is kept only so a fresh clone starts without patching anything.
