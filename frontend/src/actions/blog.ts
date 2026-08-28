@@ -1,0 +1,139 @@
+'use server';
+
+import { revalidateTag } from 'next/cache';
+import { redirect } from 'next/navigation';
+
+import { ApiError, strapiFetch, TAGS } from '@/lib/api';
+import { requireRole } from '@/lib/session';
+import { BLOG_ROLES } from '@/lib/roles';
+import type { ActionState, BlogPostDetail, BlogStatus } from '@/lib/types';
+
+const asString = (value: FormDataEntryValue | null) => (typeof value === 'string' ? value.trim() : '');
+
+const failure = (error: unknown, fallback: string): ActionState => ({
+  ok: false,
+  message: error instanceof ApiError ? error.message : fallback,
+});
+
+const refresh = () => {
+  revalidateTag(TAGS.blog);
+  revalidateTag(TAGS.blogManage);
+};
+
+/** Drafts are the default, so a mistyped status never publishes something early. */
+const asStatus = (value: FormDataEntryValue | null): BlogStatus =>
+  value === 'published' ? 'published' : 'draft';
+
+/**
+ * Blog mutations are limited to Admin and Content Manager. A Content Manager may
+ * only edit their own posts - Strapi enforces that; this action only fails fast
+ * on the role so the user gets a redirect instead of a 403.
+ */
+export async function createBlogPostAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireRole(BLOG_ROLES);
+
+  const title = asString(formData.get('title'));
+  const body = asString(formData.get('body'));
+
+  if (!title) return { ok: false, message: 'A post title is required' };
+  if (!body) return { ok: false, message: 'The post body cannot be empty' };
+
+  let created: BlogPostDetail;
+  try {
+    const response = await strapiFetch<{ data: BlogPostDetail }>('/blog-posts', {
+      method: 'POST',
+      body: {
+        title,
+        body,
+        excerpt: asString(formData.get('excerpt')),
+        coverImageUrl: asString(formData.get('coverImageUrl')),
+        status: asStatus(formData.get('status')),
+      },
+    });
+    created = response.data;
+  } catch (error) {
+    return failure(error, 'Could not create the post');
+  }
+
+  refresh();
+  redirect(`/manage/blog/${created.id}`);
+}
+
+export async function updateBlogPostAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireRole(BLOG_ROLES);
+
+  const postId = asString(formData.get('postId'));
+  const title = asString(formData.get('title'));
+  const body = asString(formData.get('body'));
+
+  if (!postId) return { ok: false, message: 'Missing post reference' };
+  if (!title) return { ok: false, message: 'A post title is required' };
+  if (!body) return { ok: false, message: 'The post body cannot be empty' };
+
+  const status = asStatus(formData.get('status'));
+
+  try {
+    await strapiFetch(`/blog-posts/${postId}`, {
+      method: 'PUT',
+      body: {
+        title,
+        body,
+        excerpt: asString(formData.get('excerpt')),
+        coverImageUrl: asString(formData.get('coverImageUrl')),
+        status,
+      },
+    });
+  } catch (error) {
+    return failure(error, 'Could not save the post');
+  }
+
+  refresh();
+  return {
+    ok: true,
+    message: status === 'published' ? 'Post saved and published' : 'Draft saved',
+  };
+}
+
+/** The publish / unpublish buttons in the editor list - a one-field update. */
+export async function setBlogStatusAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireRole(BLOG_ROLES);
+
+  const postId = asString(formData.get('postId'));
+  if (!postId) return { ok: false, message: 'Missing post reference' };
+
+  const status = asStatus(formData.get('status'));
+
+  try {
+    await strapiFetch(`/blog-posts/${postId}`, { method: 'PUT', body: { status } });
+  } catch (error) {
+    return failure(error, 'Could not change the post status');
+  }
+
+  refresh();
+  return {
+    ok: true,
+    message: status === 'published' ? 'Post published' : 'Post moved back to draft',
+  };
+}
+
+export async function deleteBlogPostAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireRole(BLOG_ROLES);
+
+  const postId = asString(formData.get('postId'));
+  if (!postId) return { ok: false, message: 'Missing post reference' };
+
+  try {
+    await strapiFetch(`/blog-posts/${postId}`, { method: 'DELETE' });
+  } catch (error) {
+    return failure(error, 'Could not delete the post');
+  }
+
+  refresh();
+
+  // Deleting from the editor page has nowhere to go back to.
+  if (asString(formData.get('redirectToList')) === 'true') {
+    redirect('/manage/blog');
+  }
+
+  return { ok: true, message: 'Post deleted' };
+}
