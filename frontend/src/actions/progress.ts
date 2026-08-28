@@ -1,0 +1,46 @@
+'use server';
+
+import { revalidatePath, revalidateTag } from 'next/cache';
+
+import { ApiError, strapiFetch, TAGS } from '@/lib/api';
+import { requireRole } from '@/lib/session';
+import { ROLES } from '@/lib/roles';
+import type { Progress } from '@/lib/types';
+
+type ToggleResult =
+  | { ok: true; completed: boolean; progress: Progress }
+  | { ok: false; message: string };
+
+/**
+ * Marking a lesson complete (or undoing it).
+ *
+ * The client sends only the lesson id and the direction. The backend writes or
+ * removes one row and recomputes the percentage, then returns it - so the bar
+ * the student sees is the same number the database implies, not a local guess.
+ */
+export async function toggleLessonCompleteAction(
+  lessonId: string,
+  completed: boolean,
+  courseSlug: string
+): Promise<ToggleResult> {
+  await requireRole([ROLES.STUDENT]);
+
+  const endpoint = completed ? '/lesson-progresses/complete' : '/lesson-progresses/uncomplete';
+
+  try {
+    const response = await strapiFetch<{ data: { completed: boolean; progress: Progress } }>(endpoint, {
+      method: 'POST',
+      body: { lessonId },
+    });
+
+    revalidateTag(TAGS.myCourses);
+    revalidatePath(`/learn/${courseSlug}`);
+
+    return { ok: true, completed: response.data.completed, progress: response.data.progress };
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof ApiError ? error.message : 'Could not update your progress',
+    };
+  }
+}
