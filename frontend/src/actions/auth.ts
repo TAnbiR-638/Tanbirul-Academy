@@ -96,3 +96,50 @@ export async function logoutAction() {
   (await cookies()).delete(AUTH_COOKIE);
   redirect('/');
 }
+
+export async function forgotPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const email = asString(formData.get('email'));
+
+  if (!email) {
+    return { ok: false, message: 'Please provide your email address' };
+  }
+
+  try {
+    await strapiFetch('/auth/forgot-password', {
+      method: 'POST',
+      auth: false,
+      body: { email },
+    });
+    // Always return ok to prevent user enumeration
+    return { ok: true, message: 'If an account exists, a reset link has been sent to that email.' };
+  } catch (error) {
+    // Strapi may return 400 for various reasons; return a generic success to hide account existence.
+    return { ok: true, message: 'If an account exists, a reset link has been sent to that email.' };
+  }
+}
+
+export async function resetPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const code = asString(formData.get('code'));
+  const password = asString(formData.get('password'));
+  const passwordConfirmation = asString(formData.get('passwordConfirmation'));
+
+  if (!code) return { ok: false, message: 'Missing reset code' };
+  if (!password || !passwordConfirmation) return { ok: false, message: 'Please provide both passwords' };
+  if (password !== passwordConfirmation) return { ok: false, message: 'Passwords do not match' };
+  if (password.length < 8) return { ok: false, message: 'Password must be at least 8 characters' };
+
+  try {
+    const auth = await strapiFetch<AuthResponse>('/auth/reset-password', {
+      method: 'POST',
+      auth: false,
+      body: { code, password, passwordConfirmation },
+    });
+
+    await storeToken(auth.jwt);
+  } catch (error) {
+    const message = error instanceof ApiError ? error.message : 'Could not reset password. The link might be expired.';
+    return { ok: false, message };
+  }
+
+  redirect('/dashboard');
+}

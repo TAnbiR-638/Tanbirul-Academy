@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import Link from 'next/link';
 
 import { loginAction } from '@/actions/auth';
 import { Alert, Field } from './ui';
@@ -56,6 +57,12 @@ export function LoginForm({ next }: { next?: string }) {
           </button>
         </div>
       </Field>
+
+      <div className="flex justify-end mt-1">
+        <Link href="/forgot-password" className="text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300">
+          Forgot password?
+        </Link>
+      </div>
 
       {state && !state.ok ? <Alert tone="error">{state.message}</Alert> : null}
 
