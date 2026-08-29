@@ -3,11 +3,12 @@
 A Learning Management System with four roles, course and lesson management, enrollment,
 per-student progress tracking, auto-graded quizzes, an admin panel and a blog.
 
+<img width="1796" height="867" alt="image" src="https://github.com/user-attachments/assets/dcc6c1df-6e37-4fcf-8fc1-e8da475e009c" />
+
 | | |
 | --- | --- |
 | Live app (Vercel) | _add the deployed URL here_ |
 | Live API (Railway) | _add the deployed URL here_ |
-| Video walkthrough | _add the video link here_ |
 
 ---
 
