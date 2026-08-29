@@ -34,7 +34,10 @@ export function CourseCard({
             loading="lazy"
           />
         ) : (
-          <div className="grid h-40 w-full place-items-center bg-brand-50 text-3xl font-bold text-brand-300">
+          <div
+            className="grid h-40 w-full place-items-center text-3xl font-bold"
+            style={{ background: 'linear-gradient(135deg, #0a1a18, #0f766e)', color: 'rgba(94,234,212,0.4)' }}
+          >
             {course.title.slice(0, 1).toUpperCase()}
           </div>
         )}
@@ -46,8 +49,8 @@ export function CourseCard({
           {course.hasQuiz ? <Badge tone="success">Quiz</Badge> : null}
         </div>
 
-        <h3 className="text-base font-semibold text-slate-900">
-          <Link href={href} className="hover:text-brand-700">
+        <h3 className="text-base font-semibold text-slate-900" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+          <Link href={href} className="transition-colors hover:text-brand-700">
             {course.title}
           </Link>
         </h3>

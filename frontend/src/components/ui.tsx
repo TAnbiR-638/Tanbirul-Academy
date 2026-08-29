@@ -11,8 +11,8 @@ const BUTTON_BASE =
   'disabled:cursor-not-allowed disabled:opacity-60';
 
 const BUTTON_VARIANTS = {
-  primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700',
-  secondary: 'border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50',
+  primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow-brand-200',
+  secondary: 'border border-brand-200 bg-white text-brand-700 shadow-sm hover:bg-brand-50',
   danger: 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
 } as const;
@@ -48,7 +48,7 @@ export function LinkButton({
 
 export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
+    <div className={`rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md hover:border-brand-200 ${className}`}>
       {children}
     </div>
   );

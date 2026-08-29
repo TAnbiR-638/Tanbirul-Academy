@@ -11,15 +11,15 @@ export const metadata: Metadata = {
     template: '%s · Tanbirul Academy',
   },
   description:
-    'Tanbirul Academy is a learning management system for courses, lessons, quizzes and progress tracking.',
+    'Tanbirul Academy is a premium learning management system. Master courses, ace quizzes, and track your progress.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col">
+      <body className="flex min-h-screen flex-col" style={{ background: '#f8fafb' }}>
         <SiteHeader />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10">{children}</main>
         <SiteFooter />
       </body>
     </html>
