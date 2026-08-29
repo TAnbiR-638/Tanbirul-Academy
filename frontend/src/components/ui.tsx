@@ -7,14 +7,14 @@ import type { ComponentProps, ReactNode } from 'react';
  */
 
 const BUTTON_BASE =
-  'inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition ' +
-  'disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-all duration-200 ' +
+  'disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500/50';
 
 const BUTTON_VARIANTS = {
-  primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow-brand-200',
-  secondary: 'border border-brand-200 bg-white text-brand-700 shadow-sm hover:bg-brand-50',
-  danger: 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100',
-  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+  primary: 'text-white shadow-brand hover:opacity-90 bg-gradient-to-br from-brand-400 to-brand-600 border border-transparent',
+  secondary: 'border border-brand-200 bg-white text-brand-700 shadow-sm hover:bg-brand-50 hover:border-brand-300 dark:bg-slate-900 dark:border-brand-800 dark:text-brand-300 dark:hover:bg-brand-950',
+  danger: 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-950 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-900/50',
+  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100',
 } as const;
 
 const BUTTON_SIZES = {
@@ -34,7 +34,12 @@ export function Button({
   className = '',
   ...props
 }: ComponentProps<'button'> & { variant?: ButtonVariant; size?: ButtonSize }) {
-  return <button {...props} className={`${buttonClass(variant, size)} ${className}`} />;
+  return (
+    <button
+      {...props}
+      className={`${buttonClass(variant, size)} ${className}`}
+    />
+  );
 }
 
 export function LinkButton({
@@ -43,16 +48,22 @@ export function LinkButton({
   className = '',
   ...props
 }: ComponentProps<typeof Link> & { variant?: ButtonVariant; size?: ButtonSize }) {
-  return <Link {...props} className={`${buttonClass(variant, size)} ${className}`} />;
+  return (
+    <Link
+      {...props}
+      className={`${buttonClass(variant, size)} ${className}`}
+    />
+  );
 }
 
-export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
+export function Card({ className = '', style, children }: { className?: string; style?: React.CSSProperties; children: ReactNode }) {
   return (
-    <div className={`rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md hover:border-brand-200 ${className}`}>
+    <div className={`rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 shadow-sm transition-shadow hover:shadow-md ${className}`} style={style}>
       {children}
     </div>
   );
 }
+
 
 export function PageHeader({
   title,
@@ -66,8 +77,13 @@ export function PageHeader({
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">{title}</h1>
-        {description ? <p className="mt-2 max-w-2xl text-sm text-slate-600">{description}</p> : null}
+        <h1
+          className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl"
+          style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+        >
+          {title}
+        </h1>
+        {description ? <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </header>
@@ -75,11 +91,11 @@ export function PageHeader({
 }
 
 const BADGE_TONES = {
-  neutral: 'bg-slate-100 text-slate-700',
-  brand: 'bg-brand-50 text-brand-700',
-  success: 'bg-emerald-50 text-emerald-700',
-  warning: 'bg-amber-50 text-amber-700',
-  danger: 'bg-red-50 text-red-700',
+  neutral: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  brand: 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300',
+  success: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400',
+  warning: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400',
+  danger: 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-400',
 } as const;
 
 export function Badge({
@@ -101,9 +117,9 @@ export function Badge({
 /** Feedback after a Server Action, or a plain inline notice. */
 export function Alert({ tone, children }: { tone: 'success' | 'error' | 'info'; children: ReactNode }) {
   const tones = {
-    success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-    error: 'border-red-200 bg-red-50 text-red-800',
-    info: 'border-brand-200 bg-brand-50 text-brand-800',
+    success: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-400',
+    error: 'border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400',
+    info: 'border-brand-200 bg-brand-50 text-brand-800 dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-400',
   } as const;
 
   return (
@@ -123,10 +139,15 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <p className="font-medium text-slate-800">{title}</p>
-      {description ? <p className="mt-1 text-sm text-slate-600">{description}</p> : null}
-      {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
+    <div className="rounded-2xl border border-dashed border-brand-200 bg-brand-50/30 dark:border-brand-900/50 dark:bg-brand-950/10 px-6 py-14 text-center">
+      <div
+        className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl text-xl bg-brand-500/10 text-brand-600 dark:text-brand-400"
+      >
+        ◇
+      </div>
+      <p className="font-semibold text-slate-800 dark:text-slate-200" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{title}</p>
+      {description ? <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{description}</p> : null}
+      {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
     </div>
   );
 }
@@ -149,7 +170,7 @@ export function Field({
         {label}
       </label>
       {children}
-      {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hint}</p> : null}
     </div>
   );
 }
@@ -157,18 +178,30 @@ export function Field({
 export function SectionTitle({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
     <div className="mb-4">
-      <h2 className="text-lg font-semibold text-slate-900">{children}</h2>
-      {hint ? <p className="mt-1 text-sm text-slate-600">{hint}</p> : null}
+      <h2
+        className="text-lg font-bold text-slate-900 dark:text-white"
+        style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+      >
+        {children}
+      </h2>
+      {hint ? <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{hint}</p> : null}
     </div>
   );
 }
 
 export function StatCard({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <Card className="p-5">
-      <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">{label}</p>
-      <p className="mt-2 text-3xl font-semibold text-slate-900">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
-    </Card>
+    <div
+      className="rounded-2xl border border-brand-100 dark:border-brand-900/50 bg-gradient-to-br from-white to-brand-50 dark:from-slate-900 dark:to-brand-950/20 p-5 shadow-sm transition-shadow hover:shadow-md"
+    >
+      <p className="text-xs font-semibold tracking-widest text-slate-400 dark:text-slate-500 uppercase">{label}</p>
+      <p
+        className="mt-2 text-3xl font-bold text-brand-700 dark:text-brand-400"
+        style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+      >
+        {value}
+      </p>
+      {hint ? <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{hint}</p> : null}
+    </div>
   );
 }

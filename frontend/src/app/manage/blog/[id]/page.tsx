@@ -57,7 +57,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
       </Card>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <Link href="/manage/blog" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+        <Link href="/manage/blog" className="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">
           ← Back to all posts
         </Link>
 

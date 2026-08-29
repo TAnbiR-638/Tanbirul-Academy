@@ -3,17 +3,14 @@ import type { Metadata } from 'next';
 import { getAdminStats } from '@/lib/data';
 import { requireRole } from '@/lib/session';
 import { ROLES } from '@/lib/roles';
-import { Card, LinkButton, PageHeader, SectionTitle, StatCard } from '@/components/ui';
+import { AdminNav } from '@/components/admin-nav';
+import { LinkButton, PageHeader, SectionTitle, StatCard } from '@/components/ui';
 
 export const metadata: Metadata = { title: 'Admin panel' };
 
 /**
  * Platform statistics. Every number is counted by Strapi in
  * `GET /api/admin-panel/stats`, so the dashboard cannot drift from the database.
- *
- * The role check is repeated here rather than left to the layout: a layout and its
- * page render in parallel, so without it this page would fetch admin data (and be
- * refused) while the layout is still deciding to redirect.
  */
 export default async function AdminOverviewPage() {
   await requireRole([ROLES.ADMIN]);
@@ -21,14 +18,17 @@ export default async function AdminOverviewPage() {
 
   return (
     <div>
+      <AdminNav />
+
       <PageHeader
-        title="Admin panel"
-        description="How the platform is doing right now."
+        title="Admin Panel"
+        description="Real-time platform health — every number comes straight from the database."
         actions={<LinkButton href="/admin/users">Manage users</LinkButton>}
       />
 
+      {/* Stat cards */}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Users" value={stats.totalUsers} hint="Across all four roles" />
+        <StatCard label="Total users" value={stats.totalUsers} hint="Across all four roles" />
         <StatCard label="Courses" value={stats.courses} hint={`${stats.lessons} lessons in total`} />
         <StatCard label="Enrollments" value={stats.enrollments} hint="Student ↔ course links" />
         <StatCard
@@ -39,36 +39,65 @@ export default async function AdminOverviewPage() {
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
+        {/* Users by role */}
         <div>
           <SectionTitle hint="Change anyone's role from the users page.">Users by role</SectionTitle>
 
-          <Card className="divide-y divide-slate-100">
-            {stats.usersByRole.map((entry) => (
-              <div key={entry.role} className="flex items-center justify-between px-5 py-3.5">
-                <span className="text-sm text-slate-700">{entry.label}</span>
-                <span className="text-sm font-semibold text-slate-900">{entry.count}</span>
+          <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+            {stats.usersByRole.map((entry, i) => (
+              <div
+                key={entry.role}
+                className={`flex items-center justify-between px-5 py-4 ${
+                  i !== stats.usersByRole.length - 1 ? 'border-b border-slate-100 dark:border-slate-800' : ''
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="h-2 w-2 rounded-full bg-brand-400"
+                  />
+                  <span className="text-sm text-slate-700 dark:text-slate-300">{entry.label}</span>
+                </div>
+                <span
+                  className="text-sm font-bold text-brand-700 dark:text-brand-400"
+                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                >
+                  {entry.count}
+                </span>
               </div>
             ))}
-          </Card>
+          </div>
         </div>
 
+        {/* Blog stats */}
         <div>
-          <SectionTitle hint="Drafts are invisible to the public until published.">Blog</SectionTitle>
+          <SectionTitle hint="Drafts are invisible to the public until published.">Blog posts</SectionTitle>
 
-          <Card className="divide-y divide-slate-100">
-            <div className="flex items-center justify-between px-5 py-3.5">
-              <span className="text-sm text-slate-700">Published</span>
-              <span className="text-sm font-semibold text-slate-900">{stats.blogPosts.published}</span>
-            </div>
-            <div className="flex items-center justify-between px-5 py-3.5">
-              <span className="text-sm text-slate-700">Drafts</span>
-              <span className="text-sm font-semibold text-slate-900">{stats.blogPosts.draft}</span>
-            </div>
-          </Card>
+          <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+            {[
+              { label: 'Published', value: stats.blogPosts.published, color: '#10b981', darkColor: '#34d399' },
+              { label: 'Drafts', value: stats.blogPosts.draft, color: '#f59e0b', darkColor: '#fbbf24' },
+            ].map((item, i) => (
+              <div
+                key={item.label}
+                className={`flex items-center justify-between px-5 py-4 ${i === 0 ? 'border-b border-slate-100 dark:border-slate-800' : ''}`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="h-2 w-2 rounded-full" style={{ background: item.color }} />
+                  <span className="text-sm text-slate-700 dark:text-slate-300">{item.label}</span>
+                </div>
+                <span
+                  className="text-sm font-bold"
+                  style={{ color: item.color, fontFamily: 'Space Grotesk, sans-serif' }}
+                >
+                  {item.value}
+                </span>
+              </div>
+            ))}
+          </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
             <LinkButton href="/manage/blog" variant="secondary" size="sm">
-              Open the blog editor
+              Open blog editor
             </LinkButton>
             <LinkButton href="/manage" variant="secondary" size="sm">
               Open all courses

@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
+/* Tell Tailwind v4 to use .dark class selector for dark: variants */
+@variant dark (&:where(.dark, .dark *));
+
+
 /*
  * Design tokens — a bold teal/cyan palette with neon-green accents.
  */
@@ -16,6 +20,7 @@
   --color-brand-700: #0f766e;
   --color-brand-800: #115e59;
   --color-brand-900: #134e4a;
+  --color-brand-950: #0a2420;
 
   /* === Accent: Electric Lime === */
   --color-accent-400: #a3e635;
@@ -38,10 +43,15 @@
   html { scroll-behavior: smooth; }
 
   body {
-    @apply antialiased;
+    @apply antialiased transition-colors duration-300;
     font-family: var(--font-sans);
     background: #f8fafb;
     color: #1e2d2b;
+  }
+
+  .dark body {
+    background: #0f172a;
+    color: #e2e8f0;
   }
 
   :focus-visible {
@@ -58,17 +68,19 @@
   ::-webkit-scrollbar-track { background: #f0f4f5; }
   ::-webkit-scrollbar-thumb { background: #14b8a6; border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: #0d9488; }
+
+  .dark ::-webkit-scrollbar-track { background: #1e293b; }
+  .dark ::-webkit-scrollbar-thumb { background: #0d9488; }
+  .dark ::-webkit-scrollbar-thumb:hover { background: #14b8a6; }
 }
 
 @layer components {
   .field {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800
-      shadow-sm transition-all placeholder:text-slate-400 focus:border-brand-500 focus:ring-2
-      focus:ring-brand-200 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500;
+    @apply w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm transition-all focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/20 dark:border-slate-800 dark:bg-slate-900/50 dark:text-white dark:focus:border-brand-500 dark:focus:bg-slate-900 dark:placeholder-slate-500;
   }
 
   .field-label {
-    @apply mb-1.5 block text-sm font-medium text-slate-700;
+    @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300;
   }
 
   /* Dark navbar link — no JS event handlers needed */

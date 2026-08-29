@@ -48,11 +48,11 @@ export function LessonCompleteToggle({
   };
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+    <div className="space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
       <ProgressBar progress={progress} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           {completed ? 'You have completed this lesson.' : 'Finished reading? Mark it complete.'}
         </p>
 

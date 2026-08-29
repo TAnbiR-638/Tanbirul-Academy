@@ -20,136 +20,65 @@ export default async function HomePage() {
 
       {/* ── HERO ─────────────────────────────────────────────────── */}
       <section
-        className="relative overflow-hidden dot-grid"
+        className="relative overflow-hidden flex items-center justify-center min-h-[88vh] bg-cover bg-center bg-no-repeat"
         style={{
-          background: 'linear-gradient(135deg, #030a09 0%, #0a1a18 50%, #0f2e28 100%)',
-          minHeight: '88vh',
-          display: 'flex',
-          alignItems: 'center',
+          backgroundImage: "url('/hero-bg.jpg')"
         }}
       >
-        {/* Glow orbs */}
-        <div
-          className="pointer-events-none absolute"
-          style={{
-            top: '-10%', left: '-5%', width: '500px', height: '500px',
-            background: 'radial-gradient(circle, rgba(20,184,166,0.18) 0%, transparent 70%)',
-            borderRadius: '50%',
-          }}
-        />
-        <div
-          className="pointer-events-none absolute"
-          style={{
-            bottom: '-15%', right: '-8%', width: '600px', height: '600px',
-            background: 'radial-gradient(circle, rgba(163,230,53,0.08) 0%, transparent 70%)',
-            borderRadius: '50%',
-          }}
-        />
+        {/* Overlay to ensure text readability */}
+        <div className="absolute inset-0 bg-white/80 dark:bg-slate-950/90 transition-colors duration-300 backdrop-blur-sm"></div>
 
-        <div className="relative mx-auto w-full max-w-7xl px-5 py-24">
-          <div className="grid items-center gap-14 lg:grid-cols-2">
+        <div className="relative z-10 mx-auto w-full max-w-4xl px-5 py-24 text-center">
+          <div className="animate-fade-up flex flex-col items-center">
+            <div
+              className="mb-6 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-widest bg-brand-50/50 dark:bg-brand-950/20 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-500/20 shadow-sm"
+            >
+              <span
+                className="inline-block h-1.5 w-1.5 rounded-full bg-brand-500 shadow-[0_0_8px_rgba(20,184,166,0.8)]"
+              />
+              Tanbirul Academy
+            </div>
 
-            {/* Left: copy */}
-            <div className="animate-fade-up">
-              <div
-                className="mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-widest"
-                style={{ background: 'rgba(20,184,166,0.12)', color: '#5eead4', border: '1px solid rgba(20,184,166,0.25)' }}
-              >
-                <span
-                  className="inline-block h-1.5 w-1.5 rounded-full"
-                  style={{ background: '#2dd4bf', boxShadow: '0 0 6px #2dd4bf' }}
-                />
-                Learning Management System
-              </div>
+            <h1
+              className="text-5xl font-extrabold leading-tight tracking-tight sm:text-6xl lg:text-7xl text-slate-900 dark:text-white transition-colors duration-300"
+              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+            >
+              Learn Smarter, <br className="hidden sm:block" />
+              <span className="bg-gradient-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent">Grow Faster.</span>
+            </h1>
 
-              <h1
-                className="text-5xl font-bold leading-tight tracking-tight sm:text-6xl lg:text-7xl"
-                style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#f0fdfa' }}
-              >
-                Learn Smarter,{' '}
-                <span className="gradient-text">Grow Faster.</span>
-              </h1>
+            <p className="mt-8 max-w-2xl text-lg sm:text-xl leading-relaxed text-slate-700 dark:text-slate-300 transition-colors duration-300">
+              Tanbirul Academy hosts structured courses with ordered lessons, auto-graded quizzes and real-time progress tracking.
+            </p>
 
-              <p className="mt-6 max-w-lg text-lg leading-relaxed" style={{ color: 'rgba(240,253,250,0.6)' }}>
-                Tanbirul Academy hosts structured courses with ordered lessons, auto-graded quizzes and real-time progress tracking. For students, instructors, and admins alike.
-              </p>
-
-              <div className="mt-10 flex flex-wrap gap-4">
-                {user ? (
-                  <Link
-                    href={homePathFor(user.role)}
-                    className="rounded-xl px-7 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105"
-                    style={{ background: 'linear-gradient(135deg,#14b8a6,#0d9488)', boxShadow: '0 0 24px rgba(20,184,166,0.4)' }}
-                  >
-                    Go to Dashboard →
-                  </Link>
-                ) : (
-                  <Link
-                    href="/register"
-                    className="rounded-xl px-7 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105"
-                    style={{ background: 'linear-gradient(135deg,#14b8a6,#0d9488)', boxShadow: '0 0 24px rgba(20,184,166,0.4)' }}
-                  >
-                    Start for Free →
-                  </Link>
-                )}
+            <div className="mt-12 flex flex-wrap justify-center gap-4">
+              {user ? (
                 <Link
-                  href="/courses"
-                  className="rounded-xl px-7 py-3.5 text-sm font-semibold transition-all duration-200 hover:scale-105"
-                  style={{ background: 'rgba(20,184,166,0.08)', color: '#5eead4', border: '1px solid rgba(20,184,166,0.3)' }}
+                  href={homePathFor(user.role)}
+                  className="rounded-xl px-8 py-4 text-sm font-semibold text-white transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(20,184,166,0.5)] shadow-brand bg-gradient-to-r from-brand-500 to-brand-600"
                 >
-                  Browse Courses
+                  Go to Dashboard →
                 </Link>
-              </div>
-            </div>
-
-            {/* Right: role cards */}
-            <div className="flex flex-col gap-4 animate-fade-up" style={{ animationDelay: '0.15s' }}>
-              {[
-                { role: 'Student', icon: '🎓', text: 'Enroll in courses, work through ordered lessons, and take auto-graded quizzes.', color: '#14b8a6' },
-                { role: 'Instructor', icon: '👨‍🏫', text: 'Build your own courses, lessons and quizzes — track student progress in real time.', color: '#a3e635' },
-                { role: 'Content Manager', icon: '📝', text: 'Manage the full course catalogue and write the platform blog.', color: '#f59e0b' },
-                { role: 'Admin', icon: '🛡️', text: 'Full platform control — users, roles, and system-wide statistics.', color: '#e879f9' },
-              ].map((entry, i) => (
-                <div
-                  key={entry.role}
-                  className="glass-card flex items-start gap-4 p-4 transition-all duration-300 hover:scale-[1.02]"
-                  style={{ animationDelay: `${0.1 * i}s` }}
+              ) : (
+                <Link
+                  href="/register"
+                  className="rounded-xl px-8 py-4 text-sm font-semibold text-white transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(20,184,166,0.5)] shadow-brand bg-gradient-to-r from-brand-500 to-brand-600"
                 >
-                  <span className="text-2xl">{entry.icon}</span>
-                  <div>
-                    <p className="font-semibold" style={{ color: entry.color, fontFamily: 'Space Grotesk, sans-serif' }}>{entry.role}</p>
-                    <p className="mt-0.5 text-sm leading-relaxed" style={{ color: 'rgba(240,253,250,0.55)' }}>{entry.text}</p>
-                  </div>
-                </div>
-              ))}
+                  Start for Free →
+                </Link>
+              )}
+              <Link
+                href="/courses"
+                className="rounded-xl px-8 py-4 text-sm font-semibold transition-all duration-300 hover:scale-105 border border-slate-300 dark:border-brand-500/30 text-slate-700 dark:text-brand-400 bg-white dark:bg-brand-950/10 hover:bg-slate-50 dark:hover:bg-brand-950/30"
+              >
+                Browse Courses
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── STATS STRIP ─────────────────────────────────────────── */}
-      <section style={{ background: 'linear-gradient(90deg, #0a1a18, #0f766e 50%, #0a1a18)' }}>
-        <div className="mx-auto max-w-7xl px-5 py-10">
-          <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-            {[
-              { value: `${courses.meta.total}+`, label: 'Courses Available' },
-              { value: '500+', label: 'Active Students' },
-              { value: '50+', label: 'Expert Instructors' },
-              { value: '100%', label: 'Progress Tracked' },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p
-                  className="text-3xl font-bold sm:text-4xl"
-                  style={{ color: '#2dd4bf', fontFamily: 'Space Grotesk, sans-serif', textShadow: '0 0 20px rgba(45,212,191,0.4)' }}
-                >
-                  {stat.value}
-                </p>
-                <p className="mt-1 text-sm" style={{ color: 'rgba(240,253,250,0.55)' }}>{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* ── WHY TANBIRUL ACADEMY ─────────────────────────────────── */}
       <section className="mx-auto max-w-7xl px-5 py-20">

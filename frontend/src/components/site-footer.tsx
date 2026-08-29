@@ -5,7 +5,7 @@ export function SiteFooter() {
     <footer style={{ background: '#030a09', borderTop: '1px solid rgba(20,184,166,0.15)' }}>
       {/* Main footer columns */}
       <div className="mx-auto max-w-7xl px-5 py-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {/* Brand */}
           <div className="lg:col-span-1">
             <Link href="/" className="flex items-center gap-2.5">
@@ -90,26 +90,6 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* Contact / Stats */}
-          <div>
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest" style={{ color: '#5eead4' }}>
-              Quick Stats
-            </h3>
-            <ul className="space-y-3">
-              {[
-                { value: '500+', label: 'Active Students' },
-                { value: '50+', label: 'Expert Instructors' },
-                { value: '200+', label: 'Courses Available' },
-              ].map((s) => (
-                <li key={s.label} className="flex items-center gap-2.5">
-                  <span className="text-lg font-bold" style={{ color: '#2dd4bf', fontFamily: 'Space Grotesk, sans-serif' }}>
-                    {s.value}
-                  </span>
-                  <span className="text-sm" style={{ color: 'rgba(240,253,250,0.5)' }}>{s.label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </div>
 

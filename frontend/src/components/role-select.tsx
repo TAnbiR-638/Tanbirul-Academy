@@ -29,9 +29,9 @@ export function RoleSelect({
 
   if (disabled) {
     return (
-      <div className="text-sm text-slate-600">
+      <div className="text-sm text-slate-600 dark:text-slate-400">
         {currentRole ? ROLE_LABELS[currentRole] : 'No role'}
-        {disabledHint ? <p className="text-xs text-slate-500">{disabledHint}</p> : null}
+        {disabledHint ? <p className="text-xs text-slate-500 dark:text-slate-500">{disabledHint}</p> : null}
       </div>
     );
   }

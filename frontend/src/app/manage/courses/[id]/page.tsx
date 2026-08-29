@@ -25,10 +25,6 @@ export async function generateMetadata({
 
 /**
  * Course editor: the course fields, its lessons, and deletion.
- *
- * The ownership check is repeated here only to send an Instructor away from a
- * course they do not own with a redirect instead of a 403 - every write below
- * is checked again by Strapi.
  */
 export default async function EditCoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -51,12 +47,12 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
 
       <div className="grid gap-8 lg:grid-cols-[22rem_1fr]">
         <div className="space-y-6">
-          <Card className="p-6">
+          <Card className="p-6 shadow-sm hover:shadow-md transition-shadow">
             <SectionTitle>Course details</SectionTitle>
             <CourseForm course={course} />
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-6 border-red-200 dark:border-red-900/50 bg-red-50/30 dark:bg-red-950/20">
             <SectionTitle hint="Enrollments, progress, the quiz and its attempts go with it.">
               Danger zone
             </SectionTitle>
@@ -75,7 +71,9 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
 
         <div>
           <SectionTitle hint="Students work through these in order.">Lessons</SectionTitle>
-          <LessonEditor courseId={course.id} lessons={lessons} />
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+            <LessonEditor courseId={course.id} lessons={lessons} />
+          </div>
         </div>
       </div>
     </div>

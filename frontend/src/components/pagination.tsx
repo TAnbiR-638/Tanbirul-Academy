@@ -28,9 +28,9 @@ export function Pagination({
   };
 
   const linkClass =
-    'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm hover:bg-slate-50';
+    'rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-700 dark:text-slate-300 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors';
   const disabledClass =
-    'rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 text-sm text-slate-400';
+    'rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 px-3 py-1.5 text-sm text-slate-400 dark:text-slate-600';
 
   return (
     <nav className="mt-8 flex items-center justify-between" aria-label="Pagination">
@@ -42,7 +42,7 @@ export function Pagination({
         <span className={disabledClass}>← Previous</span>
       )}
 
-      <span className="text-sm text-slate-600">
+      <span className="text-sm text-slate-600 dark:text-slate-400">
         Page {page} of {pageCount}
       </span>
 

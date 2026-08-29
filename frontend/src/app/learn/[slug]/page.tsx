@@ -19,11 +19,6 @@ export async function generateMetadata({
   return { title: progress?.course.title ?? 'Learn' };
 }
 
-/**
- * The learner's course home: the ordered lesson list, what is done, and the quiz.
- * A student who is not enrolled gets a 403 from the backend, which lands them
- * back on the public course page.
- */
 export default async function LearnCoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   await requireRole([ROLES.STUDENT]);
@@ -36,7 +31,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ sl
   const nextLesson = lessons.find((lesson) => !completed.has(lesson.id)) ?? lessons[0];
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_18rem]">
+    <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
       <div>
         <PageHeader
           title={course.title}
@@ -44,11 +39,11 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ sl
         />
 
         {lessons.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-300 bg-white px-4 py-6 text-sm text-slate-600">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 dark:border-slate-700 dark:bg-slate-900/50 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
             The instructor has not added any lessons yet.
-          </p>
+          </div>
         ) : (
-          <ol className="space-y-2">
+          <ol className="mt-6 space-y-3">
             {lessons.map((lesson, index) => {
               const done = completed.has(lesson.id);
 
@@ -56,19 +51,26 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ sl
                 <li key={lesson.id}>
                   <Link
                     href={`/learn/${course.slug}/lessons/${lesson.id}`}
-                    className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 transition hover:border-brand-300 hover:bg-brand-50/40"
+                    className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm transition-all hover:shadow-md hover:border-brand-300 dark:hover:border-brand-800 hover:bg-brand-50/30 dark:hover:bg-slate-800/80 group"
                   >
-                    <span
-                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${
-                        done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'
-                      }`}
+                    <div
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-bold shadow-inner transition-colors ${done ? 'text-white' : 'bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}`}
+                      style={
+                        done
+                          ? { background: 'linear-gradient(135deg, #10b981, #059669)', color: 'white' }
+                          : undefined
+                      }
                     >
                       {done ? '✓' : index + 1}
+                    </div>
+
+                    <span className="flex-1 font-semibold text-slate-800 dark:text-slate-200 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                      {lesson.title}
                     </span>
 
-                    <span className="flex-1 text-sm font-medium text-slate-800">{lesson.title}</span>
-
-                    {lesson.hasVideo ? <Badge>Video</Badge> : null}
+                    <div className="flex gap-2">
+                      {lesson.hasVideo ? <Badge>Video</Badge> : null}
+                    </div>
                   </Link>
                 </li>
               );
@@ -77,44 +79,48 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ sl
         )}
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        <Card className="space-y-4 p-5">
-          <ProgressBar progress={progress} />
+      <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+        <Card className="p-6 shadow-sm border-brand-100 dark:border-brand-900/50 bg-gradient-to-br from-white to-brand-50 dark:from-slate-900 dark:to-brand-950/20">
+          <div className="space-y-5">
+            <ProgressBar progress={progress} />
 
-          {nextLesson ? (
-            <LinkButton href={`/learn/${course.slug}/lessons/${nextLesson.id}`} className="w-full">
-              {progress.completed === 0
-                ? 'Start first lesson'
-                : progress.completed === progress.total
-                  ? 'Review lessons'
-                  : 'Continue where you left off'}
+            {nextLesson ? (
+              <LinkButton href={`/learn/${course.slug}/lessons/${nextLesson.id}`} className="w-full shadow-md">
+                {progress.completed === 0
+                  ? 'Start first lesson'
+                  : progress.completed === progress.total
+                    ? 'Review lessons'
+                    : 'Continue where you left off'}
+              </LinkButton>
+            ) : null}
+
+            <LinkButton href={`/courses/${course.slug}`} variant="ghost" size="sm" className="w-full">
+              View public course page
             </LinkButton>
-          ) : null}
-
-          <LinkButton href={`/courses/${course.slug}`} variant="ghost" size="sm" className="w-full">
-            View public course page
-          </LinkButton>
+          </div>
         </Card>
 
         {course.hasQuiz ? (
-          <Card className="space-y-3 p-5">
-            <h2 className="font-semibold text-slate-900">Course quiz</h2>
+          <Card className="p-6 shadow-sm border-amber-100 dark:border-amber-900/50 bg-gradient-to-br from-white to-amber-50 dark:from-slate-900 dark:to-amber-950/20">
+            <div className="space-y-4">
+              <h2 className="font-bold text-slate-900 dark:text-white" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Course quiz</h2>
 
-            {latestAttempt ? (
-              <p className="text-sm text-slate-600">
-                Last attempt: <span className="font-medium text-slate-900">{latestAttempt.percentage}%</span>{' '}
-                ({latestAttempt.score}/{latestAttempt.totalQuestions}) on{' '}
-                {formatDateTime(latestAttempt.submittedAt)}.
-              </p>
-            ) : (
-              <p className="text-sm text-slate-600">
-                Multiple choice, graded the moment you submit it.
-              </p>
-            )}
+              {latestAttempt ? (
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Last attempt: <span className="font-bold text-slate-900 dark:text-white">{latestAttempt.percentage}%</span>{' '}
+                  ({latestAttempt.score}/{latestAttempt.totalQuestions}) on{' '}
+                  {formatDateTime(latestAttempt.submittedAt)}.
+                </p>
+              ) : (
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Multiple choice, graded the moment you submit it.
+                </p>
+              )}
 
-            <LinkButton href={`/learn/${course.slug}/quiz`} variant="secondary" className="w-full">
-              {latestAttempt ? 'Retake the quiz' : 'Take the quiz'}
-            </LinkButton>
+              <LinkButton href={`/learn/${course.slug}/quiz`} variant="secondary" className="w-full">
+                {latestAttempt ? 'Retake the quiz' : 'Take the quiz'}
+              </LinkButton>
+            </div>
           </Card>
         ) : null}
       </aside>

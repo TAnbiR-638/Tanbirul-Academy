@@ -18,13 +18,6 @@ export async function generateMetadata({
   return { title: lesson?.title ?? 'Lesson' };
 }
 
-/**
- * One lesson, in sequence.
- *
- * Both requests are gated on the backend: the progress endpoint is students-only
- * and enrollment-checked, and the lesson body is only returned to someone
- * enrolled in the course (or to staff who manage it).
- */
 export default async function LessonPage({
   params,
 }: {
@@ -45,86 +38,128 @@ export default async function LessonPage({
   const embedUrl = lesson.videoUrl ? toEmbedUrl(lesson.videoUrl) : null;
 
   return (
-    <article className="mx-auto max-w-3xl">
-      <p className="text-sm text-slate-500">
-        <Link href={`/learn/${course.slug}`} className="hover:text-slate-800">
+    <article className="mx-auto max-w-3xl pb-10">
+      {/* Top breadcrumb nav */}
+      <nav className="flex items-center gap-2 text-sm text-slate-400 font-medium" aria-label="Breadcrumb">
+        <Link href={`/learn/${course.slug}`} className="transition-colors hover:text-brand-600 dark:hover:text-brand-400">
           {course.title}
         </Link>
-        {position >= 0 ? ` · Lesson ${position + 1} of ${lessons.length}` : null}
-      </p>
+        <span>/</span>
+        <span className="text-slate-600 dark:text-slate-300">
+          {position >= 0 ? `Lesson ${position + 1} of ${lessons.length}` : 'Lesson'}
+        </span>
+      </nav>
 
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{lesson.title}</h1>
+      {/* Title */}
+      <h1
+        className="mt-4 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"
+        style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+      >
+        {lesson.title}
+      </h1>
 
+      {/* Video */}
       {embedUrl ? (
-        <div className="mt-6 aspect-video w-full overflow-hidden rounded-xl border border-slate-200 bg-black">
-          <iframe
-            src={embedUrl}
-            title={lesson.title}
-            className="h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
-            allowFullScreen
-          />
+        <div className="mt-8 overflow-hidden rounded-2xl bg-black shadow-lg" style={{ boxShadow: '0 8px 30px rgba(20,184,166,0.15)' }}>
+          <div className="relative w-full pt-[56.25%]">
+            <iframe
+              src={embedUrl}
+              title={lesson.title}
+              className="absolute inset-0 h-full w-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
         </div>
       ) : lesson.videoUrl ? (
-        <p className="mt-6 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">
+        <div
+          className="mt-8 rounded-2xl border border-brand-200 dark:border-brand-900/50 bg-gradient-to-br from-brand-50 to-brand-100 dark:from-slate-900 dark:to-brand-950/20 p-6 text-center shadow-sm"
+        >
           <a
             href={lesson.videoUrl}
             target="_blank"
             rel="noreferrer noopener"
-            className="font-medium text-brand-700 hover:text-brand-800"
+            className="inline-flex items-center gap-2 font-bold text-brand-600 dark:text-brand-400 transition-transform hover:scale-105"
+            style={{ fontFamily: 'Space Grotesk, sans-serif' }}
           >
-            Open the lesson video ↗
+            <span className="text-xl">▶</span> Watch lesson video in a new tab
           </a>
-        </p>
+        </div>
       ) : null}
 
-      {lesson.content ? (
-        <div className="mt-8 space-y-4 text-base leading-relaxed text-slate-700">
-          {toParagraphs(lesson.content).map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
-        </div>
-      ) : (
-        <p className="mt-8 text-sm text-slate-500">This lesson has no written notes.</p>
-      )}
-
+      {/* Body content */}
       <div className="mt-10">
-        <LessonCompleteToggle
-          lessonId={lesson.id}
-          courseSlug={course.slug}
-          initialCompleted={progress.completedLessonIds.includes(lesson.id)}
-          initialProgress={progress}
-        />
+        {lesson.content ? (
+          <div className="space-y-6 text-base leading-8 text-slate-700 dark:text-slate-300">
+            {toParagraphs(lesson.content).map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500 dark:text-slate-400 italic border-l-2 border-brand-200 dark:border-brand-800 pl-4 py-1">
+            This lesson is video only.
+          </p>
+        )}
       </div>
 
-      <nav className="mt-8 flex items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm">
+      {/* Mark complete toggle */}
+      <div className="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm flex flex-col items-center sm:flex-row sm:justify-between sm:gap-4">
+        <div>
+          <p className="font-semibold text-slate-900 dark:text-white" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+            Finished watching?
+          </p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Mark this lesson as complete to track your progress.
+          </p>
+        </div>
+        <div className="mt-4 sm:mt-0 w-full sm:w-auto">
+          <LessonCompleteToggle
+            lessonId={lesson.id}
+            courseSlug={course.slug}
+            initialCompleted={progress.completedLessonIds.includes(lesson.id)}
+            initialProgress={progress}
+          />
+        </div>
+      </div>
+
+      {/* Pagination block */}
+      <nav className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {previous ? (
           <Link
             href={`/learn/${course.slug}/lessons/${previous.id}`}
-            className="font-medium text-slate-700 hover:text-brand-700"
+            className="group flex flex-col items-start rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 transition-shadow hover:shadow-md hover:border-brand-200 dark:hover:border-brand-800 text-left"
           >
-            ← {previous.title}
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-400 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors">Previous Lesson</span>
+            <span className="mt-1 font-bold text-slate-800 dark:text-slate-200" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{previous.title}</span>
           </Link>
         ) : (
-          <span className="text-slate-400">Start of the course</span>
+          <div className="rounded-2xl border border-slate-100 dark:border-slate-800/50 bg-slate-50 dark:bg-slate-900/50 p-5 flex flex-col items-start">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Previous</span>
+            <span className="mt-1 font-bold text-slate-400 dark:text-slate-600" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Start of course</span>
+          </div>
         )}
 
         {next ? (
           <Link
             href={`/learn/${course.slug}/lessons/${next.id}`}
-            className="text-right font-medium text-slate-700 hover:text-brand-700"
+            className="group flex flex-col items-end rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 transition-shadow hover:shadow-md hover:border-brand-200 dark:hover:border-brand-800 text-right"
           >
-            {next.title} →
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-400 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors">Next Lesson</span>
+            <span className="mt-1 font-bold text-slate-800 dark:text-slate-200" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{next.title}</span>
           </Link>
         ) : course.hasQuiz ? (
           <Link
             href={`/learn/${course.slug}/quiz`}
-            className="text-right font-medium text-brand-700 hover:text-brand-800"
+            className="group flex flex-col items-end rounded-2xl border border-brand-200 dark:border-brand-900/50 bg-gradient-to-br from-brand-50 to-brand-100 dark:from-slate-900 dark:to-brand-950/20 p-5 text-right transition-shadow shadow-sm hover:shadow-md"
           >
-            Take the course quiz →
+            <span className="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">Ready for a challenge?</span>
+            <span className="mt-1 font-bold text-slate-900 dark:text-white" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Take the course quiz →</span>
           </Link>
         ) : (
-          <span className="text-slate-400">End of the course</span>
+          <div className="rounded-2xl border border-slate-100 dark:border-slate-800/50 bg-slate-50 dark:bg-slate-900/50 p-5 flex flex-col items-end">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Next</span>
+            <span className="mt-1 font-bold text-slate-400 dark:text-slate-600" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>End of course</span>
+          </div>
         )}
       </nav>
     </article>

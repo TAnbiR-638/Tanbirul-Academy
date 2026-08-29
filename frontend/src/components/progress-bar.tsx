@@ -2,8 +2,7 @@ import type { Progress } from '@/lib/types';
 
 /**
  * The progress bar every learner-facing view shares. It renders the percentage
- * the backend computed - the component never does its own arithmetic, so the bar
- * and the stored data cannot disagree.
+ * the backend computed - the component never does its own arithmetic.
  */
 export function ProgressBar({
   progress,
@@ -19,16 +18,16 @@ export function ProgressBar({
   return (
     <div>
       {showLabel ? (
-        <div className="mb-1.5 flex items-baseline justify-between text-xs text-slate-600">
+        <div className="mb-1.5 flex items-baseline justify-between text-xs text-slate-500 dark:text-slate-400">
           <span>
             {progress.completed} of {progress.total} lessons complete
           </span>
-          <span className="font-semibold text-slate-900">{progress.percentage}%</span>
+          <span className="font-semibold text-brand-600 dark:text-brand-400">{progress.percentage}%</span>
         </div>
       ) : null}
 
       <div
-        className={`w-full overflow-hidden rounded-full bg-slate-200 ${height}`}
+        className={`w-full overflow-hidden rounded-full ${height} bg-brand-500/15 dark:bg-brand-500/20`}
         role="progressbar"
         aria-valuenow={progress.percentage}
         aria-valuemin={0}
@@ -36,7 +35,7 @@ export function ProgressBar({
         aria-label="Course progress"
       >
         <div
-          className={`${height} rounded-full bg-brand-600 transition-[width] duration-300`}
+          className={`${height} rounded-full transition-[width] duration-500 bg-gradient-to-r from-brand-400 to-brand-600 shadow-brand`}
           style={{ width: `${progress.percentage}%` }}
         />
       </div>

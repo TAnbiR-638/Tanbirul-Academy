@@ -1,5 +1,4 @@
 'use client';
-
 import { useFormStatus } from 'react-dom';
 import type { ReactNode } from 'react';
 
@@ -7,15 +6,14 @@ import { Button, type ButtonSize, type ButtonVariant } from './ui';
 
 /**
  * A submit button that disables itself while its form is in flight. Sitting
- * inside the <form>, it picks the state up from `useFormStatus` - no props to
- * thread through and no chance of two buttons disagreeing about the state.
+ * inside the <form>, it picks the state up from `useFormStatus`.
  */
 export function SubmitButton({
   children,
   pendingLabel,
   variant = 'primary',
   size = 'md',
-  className,
+  className = '',
   formAction,
   name,
   value,
@@ -29,7 +27,6 @@ export function SubmitButton({
   formAction?: (formData: FormData) => void;
   name?: string;
   value?: string;
-  /** Ask before destructive submits. */
   confirm?: string;
 }) {
   const { pending } = useFormStatus();

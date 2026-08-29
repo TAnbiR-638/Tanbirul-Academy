@@ -149,7 +149,7 @@ export function QuizEditor({ courseId, quiz }: { courseId: string; quiz: QuizFor
           <li key={questionIndex}>
             <Card className="p-5">
               <div className="mb-4 flex items-center justify-between gap-3">
-                <h3 className="text-sm font-semibold text-slate-900">Question {questionIndex + 1}</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Question {questionIndex + 1}</h3>
                 {questions.length > 1 ? (
                   <Button
                     type="button"
@@ -181,7 +181,7 @@ export function QuizEditor({ courseId, quiz }: { courseId: string; quiz: QuizFor
                       <input
                         type="radio"
                         name={`correct-${questionIndex}`}
-                        className="h-4 w-4 accent-brand-600"
+                        className="h-4 w-4 accent-brand-600 dark:accent-brand-400"
                         checked={question.correctIndex === optionIndex}
                         onChange={() => patchQuestion(questionIndex, { correctIndex: optionIndex })}
                         aria-label={`Mark option ${optionIndex + 1} as correct`}
@@ -219,7 +219,7 @@ export function QuizEditor({ courseId, quiz }: { courseId: string; quiz: QuizFor
         ) : null}
       </div>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         Saving replaces the whole question list. Students only ever receive the prompts and options —
         the correct answers stay on the server and grading happens there.
       </p>

@@ -15,7 +15,7 @@ export function CourseManageTabs({ courseId }: { courseId: string }) {
   ];
 
   return (
-    <nav className="mb-8 flex gap-1 rounded-lg bg-slate-100 p-1" aria-label="Course sections">
+    <nav className="mb-8 flex gap-1 rounded-lg bg-slate-100 dark:bg-slate-800/50 p-1" aria-label="Course sections">
       {tabs.map((tab) => {
         const active = pathname === tab.href;
 
@@ -25,7 +25,7 @@ export function CourseManageTabs({ courseId }: { courseId: string }) {
             href={tab.href}
             aria-current={active ? 'page' : undefined}
             className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-              active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              active ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             {tab.label}

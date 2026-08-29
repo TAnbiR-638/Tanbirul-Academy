@@ -58,7 +58,7 @@ export function QuizForm({
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-slate-600 dark:text-slate-400">
         {quiz.questions.length} question{quiz.questions.length === 1 ? '' : 's'} · pass mark{' '}
         {quiz.passingScore}% · answered {answeredCount} of {quiz.questions.length}
       </p>
@@ -66,7 +66,7 @@ export function QuizForm({
       {quiz.questions.map((question, questionIndex) => (
         <Card key={question.index} className="p-5">
           <fieldset>
-            <legend className="text-sm font-semibold text-slate-900">
+            <legend className="text-sm font-semibold text-slate-900 dark:text-white">
               {questionIndex + 1}. {question.prompt}
             </legend>
 
@@ -74,7 +74,7 @@ export function QuizForm({
               {question.options.map((option, optionIndex) => (
                 <label
                   key={optionIndex}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm transition hover:border-brand-400 has-checked:border-brand-500 has-checked:bg-brand-50"
+                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm transition hover:border-brand-400 dark:hover:border-brand-500 has-checked:border-brand-500 dark:has-checked:border-brand-400 has-checked:bg-brand-50 dark:has-checked:bg-brand-900/30"
                 >
                   <input
                     type="radio"
@@ -82,7 +82,7 @@ export function QuizForm({
                     checked={answers[questionIndex] === optionIndex}
                     onChange={() => pick(questionIndex, optionIndex)}
                   />
-                  <span className="text-slate-700">{option}</span>
+                  <span className="text-slate-700 dark:text-slate-300">{option}</span>
                 </label>
               ))}
             </div>
@@ -97,7 +97,7 @@ export function QuizForm({
           {pending ? 'Grading…' : 'Submit answers'}
         </Button>
         {answeredCount < quiz.questions.length ? (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Unanswered questions are marked wrong — you can retake the quiz afterwards.
           </p>
         ) : null}
@@ -112,9 +112,9 @@ function QuizResultView({ result, onRetake }: { result: QuizResult; onRetake: ()
       <Card className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm text-slate-500">Your score</p>
-            <p className="mt-1 text-4xl font-semibold text-slate-900">{result.percentage}%</p>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="text-sm text-slate-500 dark:text-slate-400">Your score</p>
+            <p className="mt-1 text-4xl font-semibold text-slate-900 dark:text-white">{result.percentage}%</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               {result.score} of {result.totalQuestions} correct · pass mark {result.passingScore}%
             </p>
           </div>
@@ -130,18 +130,18 @@ function QuizResultView({ result, onRetake }: { result: QuizResult; onRetake: ()
           </Button>
         </div>
 
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-slate-500 dark:text-slate-500">
           This attempt is saved — you can find it again under “My Results”.
         </p>
       </Card>
 
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">Review</h2>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Review</h2>
 
         {result.review.map((answer) => (
           <Card key={answer.questionIndex} className="p-5">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
                 {answer.questionIndex + 1}. {answer.prompt}
               </p>
               <Badge tone={answer.isCorrect ? 'success' : 'danger'}>
@@ -159,10 +159,10 @@ function QuizResultView({ result, onRetake }: { result: QuizResult; onRetake: ()
                     key={optionIndex}
                     className={`rounded-lg px-3 py-1.5 ${
                       isAnswerKey
-                        ? 'bg-emerald-50 text-emerald-800'
+                        ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-400 border border-transparent dark:border-emerald-900/50'
                         : isPicked
-                          ? 'bg-red-50 text-red-800'
-                          : 'text-slate-600'
+                          ? 'bg-red-50 text-red-800 dark:bg-red-950/30 dark:text-red-400 border border-transparent dark:border-red-900/50'
+                          : 'text-slate-600 dark:text-slate-400 border border-transparent'
                     }`}
                   >
                     {option}
@@ -176,7 +176,7 @@ function QuizResultView({ result, onRetake }: { result: QuizResult; onRetake: ()
             </ul>
 
             {answer.selectedIndex === null ? (
-              <p className="mt-2 text-xs text-slate-500">You left this question unanswered.</p>
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-500">You left this question unanswered.</p>
             ) : null}
           </Card>
         ))}

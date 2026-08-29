@@ -7,16 +7,13 @@ import { STAFF_ROLES } from '@/lib/roles';
 import { formatDate } from '@/lib/format';
 import { CourseManageTabs } from '@/components/course-manage-tabs';
 import { ProgressBar } from '@/components/progress-bar';
-import { Badge, Card, EmptyState, LinkButton, PageHeader } from '@/components/ui';
+import { Badge, EmptyState, LinkButton, PageHeader } from '@/components/ui';
+import { canManageCourse } from '@/lib/can';
 
 export const metadata: Metadata = { title: 'Student progress' };
 
 /**
  * Per-student progress for one course.
- *
- * `GET /api/courses/:id/progress` is the gate: Admin and Content Manager may read
- * any course, an Instructor only their own, and a Student never - so a missing
- * response here means "not yours", not "not found".
  */
 export default async function CourseStudentsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -32,7 +29,7 @@ export default async function CourseStudentsPage({ params }: { params: Promise<{
     <div>
       <PageHeader
         title={`Students · ${course.title}`}
-        description={`${students.length} enrolled · ${finished} finished all ${course.totalLessons} lessons`}
+        description={`${students.length} enrolled · ${finished} of ${students.length} finished all ${course.totalLessons} lessons`}
       />
 
       <CourseManageTabs courseId={course.id} />
@@ -48,50 +45,64 @@ export default async function CourseStudentsPage({ params }: { params: Promise<{
           }
         />
       ) : (
-        <Card className="overflow-x-auto">
-          <table className="w-full min-w-[44rem] text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
-              <tr>
-                <th className="px-5 py-3 font-medium">Student</th>
-                <th className="px-5 py-3 font-medium">Enrolled</th>
-                <th className="w-64 px-5 py-3 font-medium">Lessons completed</th>
-                <th className="px-5 py-3 font-medium">Quiz</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {students.map((row) => (
-                <tr key={row.student.id}>
-                  <td className="px-5 py-4">
-                    <p className="font-medium text-slate-900">
-                      {row.student.fullName || row.student.username}
-                    </p>
-                    <p className="text-xs text-slate-500">{row.student.email}</p>
-                  </td>
-
-                  <td className="px-5 py-4 text-slate-600">{formatDate(row.enrolledAt)}</td>
-
-                  <td className="px-5 py-4">
-                    <ProgressBar progress={row.progress} size="sm" />
-                  </td>
-
-                  <td className="px-5 py-4">
-                    {row.quiz ? (
-                      <div className="flex flex-col items-start gap-1">
-                        <Badge tone="brand">
-                          {row.quiz.score}/{row.quiz.totalQuestions} · {row.quiz.percentage}%
-                        </Badge>
-                        <span className="text-xs text-slate-500">{formatDate(row.quiz.submittedAt)}</span>
-                      </div>
-                    ) : (
-                      <span className="text-xs text-slate-500">Not attempted</span>
-                    )}
-                  </td>
+        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[44rem] text-left text-sm">
+              <thead
+                className="text-xs font-semibold tracking-wider uppercase bg-gradient-to-br from-brand-50 to-brand-100 dark:from-slate-900/80 dark:to-brand-950/30 text-brand-700 dark:text-brand-400"
+              >
+                <tr>
+                  <th className="px-5 py-3.5 font-semibold">Student</th>
+                  <th className="px-5 py-3.5 font-semibold">Enrolled</th>
+                  <th className="w-56 px-5 py-3.5 font-semibold">Progress</th>
+                  <th className="px-5 py-3.5 font-semibold">Best quiz score</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+              </thead>
+
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {students.map((row) => (
+                  <tr key={row.student.id} className="transition-colors hover:bg-brand-50/20 dark:hover:bg-slate-800/50">
+                    <td className="px-5 py-4">
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        {row.student.fullName || row.student.username}
+                      </p>
+                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{row.student.email}</p>
+                    </td>
+
+                    <td className="px-5 py-4 text-slate-500 dark:text-slate-400 text-xs">{formatDate(row.enrolledAt)}</td>
+
+                    <td className="px-5 py-4">
+                      <ProgressBar progress={row.progress} size="sm" />
+                    </td>
+
+                    <td className="px-5 py-4">
+                      {row.quiz ? (
+                        <div className="flex flex-col items-start gap-1">
+                          <Badge tone={row.quiz.percentage >= 60 ? 'success' : 'warning'}>
+                            {row.quiz.score}/{row.quiz.totalQuestions} · {row.quiz.percentage}%
+                          </Badge>
+                          <span className="text-xs text-slate-400 dark:text-slate-500">{formatDate(row.quiz.submittedAt)}</span>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400 dark:text-slate-500">Not attempted</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="border-t border-slate-100 dark:border-slate-800 px-5 py-3">
+            <p className="text-xs text-slate-400 dark:text-slate-500">
+              {students.length} student{students.length !== 1 ? 's' : ''} ·{' '}
+              {finished} completed · avg.{' '}
+              {students.length > 0
+                ? Math.round(students.reduce((s, r) => s + r.progress.percentage, 0) / students.length)
+                : 0}% progress
+            </p>
+          </div>
+        </div>
       )}
     </div>
   );
