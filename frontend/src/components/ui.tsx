@@ -115,7 +115,7 @@ export function Badge({
 }
 
 /** Feedback after a Server Action, or a plain inline notice. */
-export function Alert({ tone, children }: { tone: 'success' | 'error' | 'info'; children: ReactNode }) {
+export function Alert({ tone, className = '', children }: { tone: 'success' | 'error' | 'info'; className?: string; children: ReactNode }) {
   const tones = {
     success: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-400',
     error: 'border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400',
@@ -123,7 +123,7 @@ export function Alert({ tone, children }: { tone: 'success' | 'error' | 'info'; 
   } as const;
 
   return (
-    <p role="status" className={`rounded-lg border px-3 py-2 text-sm ${tones[tone]}`}>
+    <p role="status" className={`rounded-lg border px-3 py-2 text-sm ${tones[tone]} ${className}`}>
       {children}
     </p>
   );
