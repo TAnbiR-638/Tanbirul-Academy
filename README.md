@@ -64,7 +64,7 @@ frontend/                Next.js application
     lib/                 api client, session, data readers, role helpers, formatters
     middleware.ts        Cheap signed-in/out redirect (not the security boundary)
 
-scripts/                 PowerShell smoke tests (see "Verifying it works")
+scripts/                 API test suite + PowerShell smoke tests (see "Verifying it works")
 docker-compose.yml       Local Postgres + Mailpit; full stack with --profile app
 backend/Dockerfile       Strapi image (used by compose and by Railway)
 frontend/Dockerfile      Next.js standalone image (compose only; Vercel builds its own)
@@ -388,8 +388,36 @@ npx strapi transfer --to https://your-backend.up.railway.app/admin
 
 ## Verifying it works
 
+### API test suite (52 tests)
+
+`scripts/api.test.mjs` runs on Node's built-in test runner (no dependencies) against the
+running backend. Start Postgres + Mailpit and the backend first, then from the repo root:
+
+```bash
+node --test scripts/api.test.mjs
+```
+
+| Group | What it proves |
+| --- | --- |
+| 1. Authentication | sign-up per role, no self-assigned Admin/Content Manager, validation, Strapi's own register route closed, login, `/account/me`, forgot → email in Mailpit → reset → login |
+| 2. Permission matrix | every row of the matrix for Admin, Content Manager, Instructor, Student and anonymous - including "own courses only" and a role change taking effect immediately |
+| 3. Course management | lesson order, text + video URL, lesson bodies not leaked publicly, validation, unique slugs, ownership on create, cascade delete |
+| 4. Enrollment | idempotent enroll, My Courses, lessons gated by enrollment, lessons in sequence |
+| 5. Progress | 0% start, 3 of 5 = 60%, no double counting, per student, persists across sessions, uncomplete, staff view agrees, lesson deletion recomputes, empty course = 0% |
+| 6. Quiz | validation, answer key and model answers never sent to students, auto-grading, partial and unanswered, forged scores ignored, stored results, written answers pending → marked by the owner only, MCQ grades cannot be overridden |
+| 7. Blog | drafts hidden from list and URL, publish / unpublish, Admin controls all posts, a Content Manager only their own, unique slugs |
+| 8. Admin panel | stats add up, add user with any role, search, cannot change own role or delete self, deleting a user cleans learner data and reassigns courses |
+| 9. Rate limit | repeated failed logins are throttled (429) |
+
+Every record it creates carries a run id and is deleted at the end, so it can run against
+the demo database repeatedly. Env overrides: `API_URL`, `MAILPIT_URL`, `ADMIN_EMAIL`,
+`ADMIN_PASSWORD`. The last group fills Strapi's login rate limit (10 per minute), so wait
+a minute before running the smoke scripts after it.
+
+### Smoke scripts
+
 Three PowerShell scripts in `scripts/` exercise the running app end to end. Start both
-servers first, then:
+servers first, then (override the targets with `API_URL` / `SITE_URL` if needed):
 
 ```powershell
 ./scripts/smoke-rbac.ps1      # 26 probes: every endpoint against every role

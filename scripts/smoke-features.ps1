@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$base = 'http://localhost:1337/api'
+$base = if ($env:API_URL) { $env:API_URL } else { 'http://localhost:1337/api' }
 
 function Login($email, $password) {
   $body = @{ identifier = $email; password = $password } | ConvertTo-Json

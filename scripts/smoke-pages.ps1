@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Continue'
-$site = 'http://localhost:3000'
-$api  = 'http://localhost:1337/api'
+$site = if ($env:SITE_URL) { $env:SITE_URL } else { 'http://localhost:3000' }
+$api  = if ($env:API_URL) { $env:API_URL } else { 'http://localhost:1337/api' }
 
 <#
   Renders every page of the app once per role and checks the status code plus a
