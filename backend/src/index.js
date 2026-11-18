@@ -3,6 +3,7 @@
 const { ensureRoles } = require('./bootstrap/roles');
 const { syncPermissions } = require('./bootstrap/permissions');
 const { seed } = require('./bootstrap/seed');
+const { syncAuthSettings } = require('./bootstrap/auth-settings');
 
 module.exports = {
   register() {},
@@ -15,6 +16,7 @@ module.exports = {
   async bootstrap({ strapi }) {
     await ensureRoles(strapi);
     await syncPermissions(strapi);
+    await syncAuthSettings(strapi);
     await seed(strapi);
   },
 };
