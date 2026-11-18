@@ -16,3 +16,9 @@ npm-debug.log*
 # IDE / AI Tools
 ############################
 .claude/
+
+# HyperFrames video project: local artifacts and renders
+video/.hyperframes/
+video/renders/
+video/*.mp4
+video/node_modules/
