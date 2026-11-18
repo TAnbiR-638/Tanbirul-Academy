@@ -30,7 +30,7 @@ export default async function ManageQuizPage({ params }: { params: Promise<{ id:
     <div>
       <PageHeader
         title={`Quiz · ${course.title}`}
-        description="Multiple choice. One correct option per question; students see their score immediately."
+        description="Mix multiple-choice (graded instantly) and written questions (marked by you on the Grading tab)."
       />
 
       <CourseManageTabs courseId={course.id} />

@@ -8,6 +8,7 @@ import { deleteUserAction } from '@/actions/admin';
 import { ActionForm } from '@/components/action-form';
 import { RoleSelect } from '@/components/role-select';
 import { AdminNav } from '@/components/admin-nav';
+import { CreateUserForm } from '@/components/create-user-form';
 import { Badge, Button, EmptyState, PageHeader } from '@/components/ui';
 
 export const metadata: Metadata = { title: 'Users & roles' };
@@ -30,8 +31,12 @@ export default async function AdminUsersPage({
 
       <PageHeader
         title="Users & Roles"
-        description="Promote a Content Manager, hand someone the Instructor role, or remove an account."
+        description="Add teachers and students, promote a Content Manager, change anyone's role, or remove an account."
       />
+
+      <div className="mb-6">
+        <CreateUserForm />
+      </div>
 
       {/* Search */}
       <form className="mb-8 flex flex-wrap items-center gap-3" role="search">

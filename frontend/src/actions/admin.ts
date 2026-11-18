@@ -61,3 +61,33 @@ export async function deleteUserAction(_prev: ActionState, formData: FormData): 
   revalidateTag(TAGS.blogManage);
   return { ok: true, message: 'User deleted' };
 }
+
+/**
+ * An Admin adds an account directly (a new teacher, a student, a content
+ * manager). Any of the four roles may be assigned here; the Strapi route is
+ * admin-only and validates everything again.
+ */
+export async function createUserAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireRole([ROLES.ADMIN]);
+
+  const fullName = asString(formData.get('fullName'));
+  const email = asString(formData.get('email'));
+  const password = asString(formData.get('password'));
+  const role = asString(formData.get('role')) as Role;
+
+  if (!fullName || !email || !password) return { ok: false, message: 'Name, email and password are required' };
+  if (password.length < 8) return { ok: false, message: 'Password must be at least 8 characters' };
+  if (!KNOWN_ROLES.includes(role)) return { ok: false, message: 'Pick a role' };
+
+  try {
+    await strapiFetch('/admin-panel/users', {
+      method: 'POST',
+      body: { fullName, email, password, role },
+    });
+  } catch (error) {
+    return failure(error, 'Could not create the account');
+  }
+
+  refresh();
+  return { ok: true, message: `Account created for ${email}` };
+}

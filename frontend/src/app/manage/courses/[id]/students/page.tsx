@@ -78,9 +78,17 @@ export default async function CourseStudentsPage({ params }: { params: Promise<{
                     <td className="px-5 py-4">
                       {row.quiz ? (
                         <div className="flex flex-col items-start gap-1">
-                          <Badge tone={row.quiz.percentage >= 60 ? 'success' : 'warning'}>
+                          <Badge tone={row.quiz.status === 'pending_review' ? 'brand' : row.quiz.percentage >= 60 ? 'success' : 'warning'}>
                             {row.quiz.score}/{row.quiz.totalQuestions} · {row.quiz.percentage}%
                           </Badge>
+                          {row.pendingReviews > 0 ? (
+                            <a
+                              href={`/manage/courses/${course.id}/grading`}
+                              className="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
+                            >
+                              {row.pendingReviews} awaiting marks →
+                            </a>
+                          ) : null}
                           <span className="text-xs text-slate-400 dark:text-slate-500">{formatDate(row.quiz.submittedAt)}</span>
                         </div>
                       ) : (

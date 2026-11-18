@@ -84,7 +84,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-5 py-20">
         <div className="mb-12 text-center">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest" style={{ color: '#0d9488' }}>Why Choose Us</p>
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
             Everything you need to{' '}
             <span
               style={{
@@ -97,7 +97,7 @@ export default async function HomePage() {
               succeed
             </span>
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-slate-500">
+          <p className="mx-auto mt-4 max-w-2xl text-base text-slate-500 dark:text-slate-400">
             A full-featured LMS built for modern learners — structured, measurable, and beautifully designed.
           </p>
         </div>
@@ -110,8 +110,8 @@ export default async function HomePage() {
               accent: '#14b8a6',
             },
             {
-              icon: '⚡', title: 'Auto-graded Quizzes',
-              desc: 'Instantly graded quizzes give learners immediate feedback on every lesson.',
+              icon: '⚡', title: 'MCQ & Written Exams',
+              desc: 'MCQs are graded instantly; written answers are marked by instructors with feedback.',
               accent: '#a3e635',
             },
             {
@@ -131,7 +131,7 @@ export default async function HomePage() {
             },
             {
               icon: '🔐', title: 'Secure & Reliable',
-              desc: 'Session-based auth, role-based guards, and a fast, typed Next.js backend.',
+              desc: 'httpOnly sessions and role checks enforced on the Strapi backend — not just hidden buttons.',
               accent: '#fb923c',
             },
           ].map((f) => (
@@ -146,10 +146,10 @@ export default async function HomePage() {
               >
                 {f.icon}
               </div>
-              <h3 className="text-base font-semibold text-slate-800" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+              <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                 {f.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-500">{f.desc}</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{f.desc}</p>
             </div>
           ))}
         </div>
@@ -157,15 +157,15 @@ export default async function HomePage() {
 
       {/* ── FEATURED COURSES ─────────────────────────────────────── */}
       {featured.length > 0 && (
-        <section style={{ background: '#f0fdfa' }} className="px-5 py-20">
+        <section className="bg-brand-50 px-5 py-20 dark:bg-slate-900/60">
           <div className="mx-auto max-w-7xl">
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest" style={{ color: '#0d9488' }}>Catalogue</p>
-                <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                <h2 className="text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                   Fresh from the catalogue
                 </h2>
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                   {courses.meta.total} course{courses.meta.total === 1 ? '' : 's'} available right now.
                 </p>
               </div>
@@ -193,7 +193,7 @@ export default async function HomePage() {
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-widest" style={{ color: '#0d9488' }}>Blog</p>
-              <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+              <h2 className="text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                 From the blog
               </h2>
             </div>
@@ -209,12 +209,12 @@ export default async function HomePage() {
                 className="glass-card-light rounded-2xl p-7 transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
               >
                 <p className="text-xs font-medium" style={{ color: '#0d9488' }}>{formatDate(post.publishedDate)}</p>
-                <h3 className="mt-2 text-lg font-semibold text-slate-800" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                <h3 className="mt-2 text-lg font-semibold text-slate-800 dark:text-slate-100" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                   <Link href={`/blog/${post.slug}`} className="transition-colors hover:text-brand-700">
                     {post.title}
                   </Link>
                 </h3>
-                {post.excerpt && <p className="mt-2.5 text-sm leading-relaxed text-slate-500">{post.excerpt}</p>}
+                {post.excerpt && <p className="mt-2.5 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{post.excerpt}</p>}
                 <Link
                   href={`/blog/${post.slug}`}
                   className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors hover:text-brand-700"

@@ -55,11 +55,14 @@ export type EnrollmentWithProgress = {
   progress: Progress;
 };
 
+export type AttemptStatus = 'graded' | 'pending_review';
+
 export type AttemptSummary = {
   score: number;
   totalQuestions: number;
   percentage: number;
   submittedAt: string;
+  status: AttemptStatus;
 };
 
 export type MyCourseProgress = {
@@ -73,6 +76,7 @@ export type StudentProgressRow = {
   student: SessionUser;
   enrolledAt: string;
   progress: Progress;
+  pendingReviews: number;
   quiz: AttemptSummary | null;
 };
 
@@ -81,15 +85,21 @@ export type CourseStudentProgress = {
   students: StudentProgressRow[];
 };
 
+export type QuestionType = 'mcq' | 'written';
+
 /** What a student receives: options, but no answer key. */
 export type QuizQuestionForStudent = {
   index: number;
+  type: QuestionType;
   prompt: string;
   options: string[];
 };
 
-/** What staff receive while editing: the answer key included. */
-export type QuizQuestionForStaff = QuizQuestionForStudent & { correctIndex: number };
+/** What staff receive while editing: the answer key and model answer included. */
+export type QuizQuestionForStaff = QuizQuestionForStudent & {
+  correctIndex: number | null;
+  modelAnswer: string | null;
+};
 
 export type QuizForStudent = {
   id: string;
@@ -102,13 +112,17 @@ export type QuizForStaff = Omit<QuizForStudent, 'questions'> & {
   questions: QuizQuestionForStaff[];
 };
 
+/** One row of a submitted attempt. `isCorrect: null` = written answer awaiting a mark. */
 export type GradedAnswer = {
   questionIndex: number;
+  type: QuestionType;
   prompt: string;
   options: string[];
   selectedIndex: number | null;
-  correctIndex: number;
-  isCorrect: boolean;
+  correctIndex: number | null;
+  answerText: string | null;
+  isCorrect: boolean | null;
+  feedback: string;
 };
 
 export type QuizResult = {
@@ -116,22 +130,20 @@ export type QuizResult = {
   score: number;
   totalQuestions: number;
   percentage: number;
-  passed: boolean;
+  status: AttemptStatus;
+  pendingCount: number;
+  passed: boolean | null;
   passingScore: number;
   submittedAt: string;
   review: GradedAnswer[];
 };
 
-export type StoredAttempt = {
-  id: string;
-  score: number;
-  totalQuestions: number;
-  percentage: number;
-  submittedAt: string;
+export type StoredAttempt = QuizResult & {
+  gradedAt: string | null;
   courseId: string | null;
   courseTitle: string | null;
+  courseSlug: string | null;
   student: SessionUser | null;
-  review: GradedAnswer[];
 };
 
 export type BlogStatus = 'draft' | 'published';

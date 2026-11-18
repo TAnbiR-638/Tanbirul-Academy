@@ -110,10 +110,15 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ sl
                   Last attempt: <span className="font-bold text-slate-900 dark:text-white">{latestAttempt.percentage}%</span>{' '}
                   ({latestAttempt.score}/{latestAttempt.totalQuestions}) on{' '}
                   {formatDateTime(latestAttempt.submittedAt)}.
+                  {latestAttempt.status === 'pending_review' ? (
+                    <span className="mt-1 block text-xs font-medium text-sky-600 dark:text-sky-400">
+                      Written answers are awaiting your instructor&apos;s review.
+                    </span>
+                  ) : null}
                 </p>
               ) : (
                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Multiple choice, graded the moment you submit it.
+                  MCQ answers are graded the moment you submit; written answers are marked by your instructor.
                 </p>
               )}
 

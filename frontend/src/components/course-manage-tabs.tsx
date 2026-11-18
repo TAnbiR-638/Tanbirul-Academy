@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-/** Tabs shared by the three pages of one course in the staff area. */
+/** Tabs shared by the pages of one course in the staff area. */
 export function CourseManageTabs({ courseId }: { courseId: string }) {
   const pathname = usePathname();
   const base = `/manage/courses/${courseId}`;
@@ -11,11 +11,12 @@ export function CourseManageTabs({ courseId }: { courseId: string }) {
   const tabs = [
     { href: base, label: 'Content' },
     { href: `${base}/quiz`, label: 'Quiz' },
+    { href: `${base}/grading`, label: 'Grading' },
     { href: `${base}/students`, label: 'Students' },
   ];
 
   return (
-    <nav className="mb-8 flex gap-1 rounded-lg bg-slate-100 dark:bg-slate-800/50 p-1" aria-label="Course sections">
+    <nav className="mb-8 flex flex-wrap gap-1 rounded-lg bg-slate-100 dark:bg-slate-800/50 p-1" aria-label="Course sections">
       {tabs.map((tab) => {
         const active = pathname === tab.href;
 

@@ -93,7 +93,7 @@ export async function SiteHeader() {
             <div className="flex items-center gap-2">
               <Link
                 href="/login"
-                className="rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 border border-brand-500/35 text-brand-400 hover:bg-brand-500/10"
+                className="rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 border border-brand-500/35 text-brand-700 dark:text-brand-400 hover:bg-brand-500/10"
               >
                 Log in
               </Link>
