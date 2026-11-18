@@ -19,5 +19,11 @@ module.exports = {
       handler: 'quiz-attempt.byCourse',
       config: { policies: roleGate(STAFF_ROLES) },
     },
+    {
+      method: 'PUT',
+      path: '/quiz-attempts/:id/grade',
+      handler: 'quiz-attempt.grade',
+      config: { policies: roleGate(STAFF_ROLES) },
+    },
   ],
 };

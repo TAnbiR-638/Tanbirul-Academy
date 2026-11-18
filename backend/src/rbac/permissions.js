@@ -51,6 +51,8 @@ const MANAGE_COURSE_ACTIONS = [
 const VIEW_STUDENT_PROGRESS_ACTIONS = [
   'api::course.course.studentProgress',
   'api::quiz-attempt.quiz-attempt.byCourse',
+  // Written answers are marked by the staff who may manage the course.
+  'api::quiz-attempt.quiz-attempt.grade',
 ];
 
 const MANAGE_BLOG_ACTIONS = [
@@ -64,6 +66,7 @@ const MANAGE_BLOG_ACTIONS = [
 const ADMIN_PANEL_ACTIONS = [
   'api::admin-panel.admin-panel.stats',
   'api::admin-panel.admin-panel.users',
+  'api::admin-panel.admin-panel.createUser',
   'api::admin-panel.admin-panel.updateUserRole',
   'api::admin-panel.admin-panel.deleteUser',
 ];
@@ -109,4 +112,14 @@ const PERMISSIONS_BY_ROLE = {
   [ROLES.STUDENT]: [...COMMON_AUTHENTICATED_ACTIONS, ...STUDENT_ACTIONS],
 };
 
-module.exports = { PERMISSIONS_BY_ROLE };
+/**
+ * Plugin actions that must stay switched off even though the users-permissions
+ * plugin enables them by default. They are removed on every boot.
+ *
+ * `auth.register` is the plugin's own sign-up (POST /auth/local/register). It
+ * would create accounts with the generic "authenticated" role and bypass the
+ * role rules of POST /account/register, so it is closed for everyone.
+ */
+const DENIED_PLUGIN_ACTIONS = ['plugin::users-permissions.auth.register'];
+
+module.exports = { PERMISSIONS_BY_ROLE, DENIED_PLUGIN_ACTIONS };

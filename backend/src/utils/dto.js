@@ -54,6 +54,8 @@ const courseDetail = (course) => ({
   lessons: [...(course.lessons ?? [])].sort(byOrder).map(lessonSummary),
 });
 
+const typeOf = (question) => (question?.type === 'written' ? 'written' : 'mcq');
+
 /** Quiz shape for a student: options are listed, the answer key is not. */
 const quizForStudent = (quiz) => ({
   id: quiz.documentId,
@@ -61,34 +63,62 @@ const quizForStudent = (quiz) => ({
   passingScore: quiz.passingScore ?? 60,
   questions: (quiz.questions ?? []).map((question, index) => ({
     index,
+    type: typeOf(question),
     prompt: question.prompt,
-    options: question.options ?? [],
+    options: typeOf(question) === 'mcq' ? (question.options ?? []) : [],
   })),
 });
 
-/** Quiz shape for staff editing it: the answer key is included. */
+/** Quiz shape for staff editing it: the answer key and model answers are included. */
 const quizForStaff = (quiz) => ({
   id: quiz.documentId,
   title: quiz.title,
   passingScore: quiz.passingScore ?? 60,
   questions: (quiz.questions ?? []).map((question, index) => ({
     index,
+    type: typeOf(question),
     prompt: question.prompt,
-    options: question.options ?? [],
-    correctIndex: question.correctIndex,
+    options: typeOf(question) === 'mcq' ? (question.options ?? []) : [],
+    correctIndex: typeOf(question) === 'mcq' ? question.correctIndex : null,
+    modelAnswer: question.modelAnswer ?? null,
   })),
 });
 
-const quizAttempt = (attempt) => ({
-  id: attempt.documentId,
-  score: attempt.score,
-  totalQuestions: attempt.totalQuestions,
-  percentage: attempt.percentage,
-  submittedAt: attempt.submittedAt,
-  courseId: attempt.course?.documentId ?? null,
-  courseTitle: attempt.course?.title ?? null,
-  student: userBrief(attempt.student),
-});
+/**
+ * Review rows written by older versions of the grader have no `type`; they
+ * were all MCQ. Normalising here keeps the frontend contract stable.
+ */
+const reviewRows = (answers) =>
+  (Array.isArray(answers) ? answers : []).map((row) => ({
+    ...row,
+    type: row.type === 'written' ? 'written' : 'mcq',
+    answerText: row.answerText ?? null,
+    feedback: row.feedback ?? '',
+  }));
+
+const quizAttempt = (attempt) => {
+  const status = attempt.status === 'pending_review' ? 'pending_review' : 'graded';
+  const passingScore = attempt.quiz?.passingScore ?? 60;
+  const review = reviewRows(attempt.answers);
+
+  return {
+    id: attempt.documentId,
+    score: attempt.score,
+    totalQuestions: attempt.totalQuestions,
+    percentage: attempt.percentage,
+    status,
+    pendingCount: review.filter((row) => row.isCorrect === null).length,
+    passingScore,
+    passed: status === 'graded' ? attempt.percentage >= passingScore : null,
+    submittedAt: attempt.submittedAt,
+    gradedAt: attempt.gradedAt ?? null,
+    courseId: attempt.course?.documentId ?? null,
+    courseTitle: attempt.course?.title ?? null,
+    courseSlug: attempt.course?.slug ?? null,
+    student: userBrief(attempt.student),
+    review,
+  };
+};
 
 const blogPostSummary = (post) => ({
   id: post.documentId,
@@ -115,6 +145,7 @@ module.exports = {
   quizForStudent,
   quizForStaff,
   quizAttempt,
+  reviewRows,
   blogPostSummary,
   blogPostDetail,
   byOrder,

@@ -658,7 +658,7 @@ export interface ApiLessonLesson extends Struct.CollectionTypeSchema {
 export interface ApiQuizAttemptQuizAttempt extends Struct.CollectionTypeSchema {
   collectionName: 'quiz_attempts';
   info: {
-    description: 'A graded quiz submission. Score is computed server side and stored here.';
+    description: 'A quiz/exam submission. MCQ answers are graded on submit; written answers wait for a staff mark (status pending_review).';
     displayName: 'Quiz Attempt';
     pluralName: 'quiz-attempts';
     singularName: 'quiz-attempt';
@@ -672,6 +672,7 @@ export interface ApiQuizAttemptQuizAttempt extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    gradedAt: Schema.Attribute.DateTime;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -697,6 +698,9 @@ export interface ApiQuizAttemptQuizAttempt extends Struct.CollectionTypeSchema {
         },
         number
       >;
+    status: Schema.Attribute.Enumeration<['graded', 'pending_review']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'graded'>;
     student: Schema.Attribute.Relation<
       'manyToOne',
       'plugin::users-permissions.user'

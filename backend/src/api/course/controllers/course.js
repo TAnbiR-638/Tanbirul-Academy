@@ -11,6 +11,8 @@ const UID = 'api::course.course';
 
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : undefined);
 
+const attemptStatus = (attempt) => (attempt.status === 'pending_review' ? 'pending_review' : 'graded');
+
 module.exports = factories.createCoreController(UID, ({ strapi }) => ({
   /** Public catalogue, with search + pagination. */
   async find(ctx) {
@@ -192,17 +194,22 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
           validLessonIds.has(lessonId)
         );
         const bestAttempt = bestByStudent.get(studentId);
+        const pendingReviews = attempts.filter(
+          (attempt) => attempt.student?.id === studentId && attempt.status === 'pending_review'
+        ).length;
 
         return {
           student: userBrief(enrollment.student),
           enrolledAt: enrollment.enrolledAt,
           progress: progressService.summarise(completed, totalLessons),
+          pendingReviews,
           quiz: bestAttempt
             ? {
                 score: bestAttempt.score,
                 totalQuestions: bestAttempt.totalQuestions,
                 percentage: bestAttempt.percentage,
                 submittedAt: bestAttempt.submittedAt,
+                status: attemptStatus(bestAttempt),
               }
             : null,
         };
@@ -258,6 +265,7 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
               totalQuestions: attempts[0].totalQuestions,
               percentage: attempts[0].percentage,
               submittedAt: attempts[0].submittedAt,
+              status: attemptStatus(attempts[0]),
             }
           : null,
       },

@@ -2,23 +2,29 @@
   "collectionName": "components_quiz_questions",
   "info": {
     "displayName": "Question",
-    "description": "One MCQ question: a prompt, its options and the index of the correct option."
+    "description": "One exam question. MCQ: prompt + options + correct option index (auto-graded). Written: prompt + optional model answer (marked by staff)."
   },
   "options": {},
   "attributes": {
+    "type": {
+      "type": "enumeration",
+      "enum": ["mcq", "written"],
+      "default": "mcq",
+      "required": true
+    },
     "prompt": {
-      "type": "string",
+      "type": "text",
       "required": true
     },
     "options": {
-      "type": "json",
-      "required": true
+      "type": "json"
     },
     "correctIndex": {
       "type": "integer",
-      "required": true,
-      "min": 0,
-      "default": 0
+      "min": 0
+    },
+    "modelAnswer": {
+      "type": "text"
     }
   }
 }

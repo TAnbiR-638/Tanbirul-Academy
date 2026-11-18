@@ -8,6 +8,9 @@ const ROLE_UID = 'plugin::users-permissions.role';
 
 const userQuery = () => strapi.db.query(USER_UID);
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const trimmed = (value) => (typeof value === 'string' ? value.trim() : '');
+
 /**
  * The admin dashboard. Every route here is behind `has-role: [admin]`, so a
  * content manager, instructor or student gets a 403 from the server even if
@@ -77,6 +80,59 @@ module.exports = {
         blocked: user.blocked,
         createdAt: user.createdAt,
       })),
+    };
+  },
+
+  /**
+   * POST /admin-panel/users  { fullName, email, password, role }
+   * An admin adds an account directly - a new teacher, a student enrolled by
+   * the school, another content manager. Unlike public sign-up, any of the four
+   * roles may be given here, because only an admin can reach this route.
+   */
+  async createUser(ctx) {
+    const body = ctx.request.body ?? {};
+
+    const fullName = trimmed(body.fullName);
+    const email = trimmed(body.email).toLowerCase();
+    const password = typeof body.password === 'string' ? body.password : '';
+    const roleType = trimmed(body.role);
+
+    if (!fullName) return ctx.badRequest('A name is required');
+    if (!EMAIL_PATTERN.test(email)) return ctx.badRequest('Enter a valid email address');
+    if (password.length < 8) return ctx.badRequest('Password must be at least 8 characters');
+    if (!ALL_ROLES.includes(roleType)) {
+      return ctx.badRequest(`role must be one of: ${ALL_ROLES.join(', ')}`);
+    }
+
+    if (await userQuery().findOne({ where: { email } })) {
+      return ctx.badRequest('An account with that email already exists');
+    }
+
+    const role = await strapi.db.query(ROLE_UID).findOne({ where: { type: roleType } });
+    if (!role) return ctx.internalServerError('Roles are not set up yet');
+
+    const baseUsername = email.split('@')[0];
+    const usernameTaken = await userQuery().findOne({ where: { username: baseUsername } });
+
+    const user = await strapi.plugin('users-permissions').service('user').add({
+      username: usernameTaken ? `${baseUsername}-${Date.now().toString().slice(-4)}` : baseUsername,
+      email,
+      password,
+      fullName,
+      provider: 'local',
+      confirmed: true,
+      blocked: false,
+      role: role.id,
+    });
+
+    ctx.status = 201;
+    return {
+      data: {
+        ...userBrief({ ...user, role }),
+        roleLabel: ROLE_NAMES[roleType],
+        blocked: false,
+        createdAt: user.createdAt,
+      },
     };
   },
 

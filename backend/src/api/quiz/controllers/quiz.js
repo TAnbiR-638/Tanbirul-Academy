@@ -4,6 +4,7 @@ const { factories } = require('@strapi/strapi');
 
 const { canManageCourse, isStudent } = require('../../../utils/authz');
 const { quizForStaff, quizForStudent } = require('../../../utils/dto');
+const { WRITTEN, gradeSubmission, questionType, summarise } = require('../../../utils/grading');
 const POPULATE = require('../../../utils/populate');
 
 const UID = 'api::quiz.quiz';
@@ -26,9 +27,21 @@ const parseQuestions = (raw) => {
   for (let i = 0; i < raw.length; i += 1) {
     const question = raw[i] ?? {};
     const label = `Question ${i + 1}`;
+    const type = questionType(question);
 
     const prompt = trimmed(question.prompt);
     if (!prompt) return { error: `${label}: the question text is required` };
+
+    if (type === WRITTEN) {
+      questions.push({
+        type,
+        prompt,
+        options: [],
+        correctIndex: null,
+        modelAnswer: trimmed(question.modelAnswer) || null,
+      });
+      continue;
+    }
 
     const options = (Array.isArray(question.options) ? question.options : [])
       .map(trimmed)
@@ -41,7 +54,7 @@ const parseQuestions = (raw) => {
       return { error: `${label}: mark which option is the correct answer` };
     }
 
-    questions.push({ prompt, options, correctIndex });
+    questions.push({ type, prompt, options, correctIndex, modelAnswer: null });
   }
 
   return { questions };
@@ -174,34 +187,17 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
 
     const submitted = ctx.request.body?.answers;
     if (!Array.isArray(submitted)) {
-      return ctx.badRequest('answers must be an array of selected option indexes');
+      return ctx.badRequest('answers must be an array: an option index per MCQ, text per written question');
     }
 
     const questions = course.quiz.questions ?? [];
     if (questions.length === 0) return ctx.badRequest('This quiz has no questions yet');
 
-    // Grade question by question. An unanswered question counts as wrong
-    // rather than blocking the submission, which keeps partial attempts usable.
-    let score = 0;
-    const review = questions.map((question, index) => {
-      const raw = submitted[index];
-      const selectedIndex = Number.isInteger(raw) && raw >= 0 ? raw : null;
-      const isCorrect = selectedIndex !== null && selectedIndex === question.correctIndex;
-
-      if (isCorrect) score += 1;
-
-      return {
-        questionIndex: index,
-        prompt: question.prompt,
-        options: question.options ?? [],
-        selectedIndex,
-        correctIndex: question.correctIndex,
-        isCorrect,
-      };
-    });
-
-    const totalQuestions = questions.length;
-    const percentage = Math.round((score / totalQuestions) * 100);
+    // MCQ rows are graded right here against the stored answer key; written
+    // rows are stored as "pending" until a staff member marks them.
+    const review = gradeSubmission(questions, submitted);
+    const { score, totalQuestions, percentage, status, pendingCount } = summarise(review);
+    const passingScore = course.quiz.passingScore ?? 60;
 
     const attempt = await strapi.documents(ATTEMPT_UID).create({
       data: {
@@ -212,6 +208,8 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
         totalQuestions,
         percentage,
         answers: review,
+        status,
+        gradedAt: pendingCount === 0 ? new Date().toISOString() : null,
         submittedAt: new Date().toISOString(),
       },
     });
@@ -222,8 +220,11 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
         score,
         totalQuestions,
         percentage,
-        passed: percentage >= (course.quiz.passingScore ?? 60),
-        passingScore: course.quiz.passingScore ?? 60,
+        status,
+        pendingCount,
+        // A verdict only exists once every answer is marked.
+        passed: pendingCount === 0 ? percentage >= passingScore : null,
+        passingScore,
         submittedAt: attempt.submittedAt,
         review,
       },

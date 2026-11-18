@@ -3,21 +3,23 @@ import type { Schema, Struct } from '@strapi/strapi';
 export interface QuizQuestion extends Struct.ComponentSchema {
   collectionName: 'components_quiz_questions';
   info: {
-    description: 'One MCQ question: a prompt, its options and the index of the correct option.';
+    description: 'One exam question. MCQ: prompt + options + correct option index (auto-graded). Written: prompt + optional model answer (marked by staff).';
     displayName: 'Question';
   };
   attributes: {
     correctIndex: Schema.Attribute.Integer &
-      Schema.Attribute.Required &
       Schema.Attribute.SetMinMax<
         {
           min: 0;
         },
         number
-      > &
-      Schema.Attribute.DefaultTo<0>;
-    options: Schema.Attribute.JSON & Schema.Attribute.Required;
-    prompt: Schema.Attribute.String & Schema.Attribute.Required;
+      >;
+    modelAnswer: Schema.Attribute.Text;
+    options: Schema.Attribute.JSON;
+    prompt: Schema.Attribute.Text & Schema.Attribute.Required;
+    type: Schema.Attribute.Enumeration<['mcq', 'written']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'mcq'>;
   };
 }
 

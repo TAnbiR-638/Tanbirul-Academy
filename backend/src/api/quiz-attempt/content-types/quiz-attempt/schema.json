@@ -5,7 +5,7 @@
     "singularName": "quiz-attempt",
     "pluralName": "quiz-attempts",
     "displayName": "Quiz Attempt",
-    "description": "A graded quiz submission. Score is computed server side and stored here."
+    "description": "A quiz/exam submission. MCQ answers are graded on submit; written answers wait for a staff mark (status pending_review)."
   },
   "options": {
     "draftAndPublish": false
@@ -51,6 +51,18 @@
     "submittedAt": {
       "type": "datetime",
       "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "graded",
+        "pending_review"
+      ],
+      "default": "graded",
+      "required": true
+    },
+    "gradedAt": {
+      "type": "datetime"
     }
   }
 }

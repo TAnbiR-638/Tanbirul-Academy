@@ -103,6 +103,12 @@ const DEMO_COURSES = [
           options: ['any function', 'an async function or a module top level', 'a loop', 'a class'],
           correctIndex: 1,
         },
+        {
+          type: 'written',
+          prompt: 'In one or two sentences, explain when you would choose `let` over `const`.',
+          modelAnswer:
+            'Use let only when the binding has to be reassigned later (a counter, an accumulator). Default to const otherwise.',
+        },
       ],
     },
   },

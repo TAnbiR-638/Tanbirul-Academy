@@ -9,6 +9,7 @@ module.exports = {
   routes: [
     { method: 'GET', path: '/admin-panel/stats', handler: 'admin-panel.stats', config: { policies: adminOnly } },
     { method: 'GET', path: '/admin-panel/users', handler: 'admin-panel.users', config: { policies: adminOnly } },
+    { method: 'POST', path: '/admin-panel/users', handler: 'admin-panel.createUser', config: { policies: adminOnly } },
     {
       method: 'PUT',
       path: '/admin-panel/users/:id/role',
