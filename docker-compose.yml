@@ -1,0 +1,90 @@
+# Tanbirul Academy - local services
+#
+#   docker compose up -d                 Postgres + Mailpit only. Run Strapi and
+#                                        Next.js with `npm run develop` / `npm run dev`.
+#   docker compose --profile app up -d --build
+#                                        The whole stack in containers
+#                                        (Postgres, Mailpit, Strapi, Next.js).
+#
+#   Postgres  localhost:5433   db/user/password: tanbirul_academy / strapi / strapi
+#   Mailpit   http://localhost:8025 (inbox UI), SMTP on localhost:1025
+#   Strapi    http://localhost:1337        (app profile)
+#   Next.js   http://localhost:3000        (app profile)
+
+name: tanbirul-academy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tanbirul_academy
+      POSTGRES_USER: strapi
+      POSTGRES_PASSWORD: strapi
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U strapi -d tanbirul_academy"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+
+  backend:
+    profiles: ["app"]
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    # Container-network addresses win over whatever backend/.env says for a
+    # host-run Strapi.
+    environment:
+      HOST: 0.0.0.0
+      PORT: 1337
+      NODE_ENV: production
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: tanbirul_academy
+      DATABASE_USERNAME: strapi
+      DATABASE_PASSWORD: strapi
+      DATABASE_SSL: "false"
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      FRONTEND_URL: http://localhost:3000
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "1337:1337"
+    volumes:
+      - uploads:/opt/app/public/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  frontend:
+    profiles: ["app"]
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    environment:
+      # Server-side only: Next.js talks to Strapi over the compose network.
+      STRAPI_URL: http://backend:1337
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  uploads:
