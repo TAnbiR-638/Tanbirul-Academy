@@ -1,0 +1,159 @@
+<template>
+  <style>
+
+@font-face { font-family: 'Space Grotesk'; src: url('assets/fonts/space-grotesk-latin.woff2') format('woff2'); font-weight: 300 700; font-display: block; }
+#root { position: absolute; inset: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+.ground { position: absolute; inset: 0; }
+.win { position: absolute; background: #FFFFFF; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 60px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06); }
+.bar { position: absolute; left: 0; top: 0; right: 0; height: 44px; background: #F1F5F9;
+  border-bottom: 1px solid #E2E8F0; }
+.dot { position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #CBD5E1; }
+.url { position: absolute; left: 96px; top: 8px; height: 28px; line-height: 28px; padding: 0 14px;
+  background: #FFFFFF; border-radius: 8px; font: 500 17px 'Inter', sans-serif; color: #64748B; white-space: nowrap; }
+.vp { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; overflow: hidden; background: #F8FAFB; }
+.shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.shot img { position: absolute; left: 0; top: 0; width: 2160px; height: 1350px; }
+.tblock { position: absolute; }
+.kicker { font: 400 30px 'Inter', sans-serif; color: #475569; margin-bottom: 14px; }
+.title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.08;
+  letter-spacing: -0.015em; color: #0F172A; }
+.title .w, .kicker .w { display: inline-block; }
+.title .acc { color: #0D9488; }
+.cursor { position: absolute; left: 0; top: 0; width: 1px; height: 1px; z-index: 30; }
+.cur-in { position: absolute; left: 0; top: 0; width: 34px; height: 40px; }
+.callout { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 25; pointer-events: none; }
+.callout svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.label { position: absolute; background: #0F172A; color: #FFFFFF; font: 700 24px 'Inter', sans-serif;
+  padding: 10px 18px; border-radius: 8px; white-space: nowrap; font-size: 28px; }
+.bignum { position: absolute; left: 120px; top: 470px; width: 560px; }
+.bignum span { display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 200px; line-height: 1; letter-spacing: -0.03em; color: #0D9488; }
+.bignum small { display: block; margin-top: 10px; font: 400 28px 'Inter', sans-serif; color: #475569; }
+.rows-h { font: 700 28px 'Inter', sans-serif; color: #475569; margin-bottom: 12px; }
+.row { position: relative; font: 400 28px 'Inter', sans-serif; color: #0F172A; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; }
+.row i { position: absolute; right: 16px; top: 12px; font-style: normal; color: #0D9488; font-weight: 700; }
+.formula { margin-top: 18px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 38px; color: #0F172A; }
+.formula em { font-style: normal; color: #0D9488; }
+.formula span { display: block; font: 400 28px 'Inter', sans-serif; color: #475569; margin-top: 6px; }
+  </style>
+  <div id="root" data-composition-id="learn" data-width="1920" data-height="1080">
+    <div class="ground" id="learn-ground" style="background:#F8FAFB"></div>
+    <div class="win" id="learn-win" data-layout-allow-overflow style="left:740px;top:174px;width:1100px;height:732px">
+    <div class="bar"><i class="dot" style="left:18px"></i><i class="dot" style="left:38px"></i><i class="dot" style="left:58px"></i>
+    <span id="learn-url1" class="url clip" data-layout-ignore data-start="0" data-duration="4.4" data-track-index="3">localhost:3000/courses/modern-javascript-foundations</span>
+    <span id="learn-url2" class="url clip" data-layout-ignore data-start="4.4" data-duration="4.6" data-track-index="3">localhost:3000/learn/modern-javascript-foundations</span>
+    <span id="learn-url3" class="url clip" data-layout-ignore data-start="9" data-duration="2.9" data-track-index="3">localhost:3000/learn/modern-javascript-foundations/lessons/tg0zlcidbcc4q5japu74zykf</span>
+    <span id="learn-url4" class="url clip" data-layout-ignore data-start="11.9" data-duration="4.3" data-track-index="3">localhost:3000/learn/modern-javascript-foundations/lessons/tg0zlcidbcc4q5japu74zykf</span>
+    <span id="learn-url5" class="url clip" data-layout-ignore data-start="16.2" data-duration="4" data-track-index="3">localhost:3000/learn/modern-javascript-foundations/lessons/rxvhmp95x3ctusu4l4u4qa3z</span>
+    <span id="learn-url6" class="url clip" data-layout-ignore data-start="20.2" data-duration="4" data-track-index="3">localhost:3000/learn/modern-javascript-foundations</span>
+    <span id="learn-url7" class="url clip" data-layout-ignore data-start="24.2" data-duration="4" data-track-index="3">localhost:3000/my-courses</span>
+    <span id="learn-url8" class="url clip" data-layout-ignore data-start="28.2" data-duration="7.8" data-track-index="3">localhost:3000/learn/modern-javascript-foundations</span>
+    </div><div class="vp">
+    <div id="learn-shot1" class="shot clip" data-start="0" data-duration="4.4" data-track-index="1"><img id="learn-shot1-img" src="assets/screens/s09-course-detail.png" alt=""></div>
+    <div id="learn-shot2" class="shot clip" data-start="4.4" data-duration="4.6" data-track-index="1"><img id="learn-shot2-img" src="assets/screens/s10-player-0.png" alt=""></div>
+    <div id="learn-shot3" class="shot clip" data-start="9" data-duration="2.9" data-track-index="1"><img id="learn-shot3-img" src="assets/screens/s11-lesson-1.png" alt=""></div>
+    <div id="learn-shot4" class="shot clip" data-start="11.9" data-duration="4.3" data-track-index="1"><img id="learn-shot4-img" src="assets/screens/s12-lesson-1-done.png" alt=""></div>
+    <div id="learn-shot5" class="shot clip" data-start="16.2" data-duration="4" data-track-index="1"><img id="learn-shot5-img" src="assets/screens/s13-lesson-3-done.png" alt=""></div>
+    <div id="learn-shot6" class="shot clip" data-start="20.2" data-duration="4" data-track-index="1"><img id="learn-shot6-img" src="assets/screens/s14-player-100.png" alt=""></div>
+    <div id="learn-shot7" class="shot clip" data-start="24.2" data-duration="4" data-track-index="1"><img id="learn-shot7-img" src="assets/screens/s16-my-courses-100.png" alt=""></div>
+    <div id="learn-shot8" class="shot clip" data-start="28.2" data-duration="7.8" data-track-index="1"><img id="learn-shot8-img" src="assets/screens/s15-player-100-refreshed.png" alt=""></div>
+    </div></div>
+    <div id="learn-t1" class="tblock clip" data-start="0.2" data-duration="4" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="learn-t1-k"><span class="w">Ayesha,</span> <span class="w">student</span></div><h2 class="title" id="learn-t1-h" style=""><span class="w">She</span> <span class="w">finds</span> <span class="w">the</span> <span class="w">course</span> <span class="w">and</span> <span class="w acc">enrolls</span></h2></div>
+    <div id="learn-t2" class="tblock clip" data-start="4.6" data-duration="4.2" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="learn-t2-k"><span class="w">Ayesha,</span> <span class="w">student</span></div><h2 class="title" id="learn-t2-h" style=""><span class="w">Enrolled.</span> <span class="w">Her</span> <span class="w">progress</span> <span class="w">starts</span> <span class="w">at</span> <span class="w acc">0%</span></h2></div>
+    <div id="learn-t3" class="tblock clip" data-start="9.1" data-duration="15" data-track-index="2" style="left:120px;top:220px;width:560px"><div class="kicker" id="learn-t3-k"><span class="w">Ayesha,</span> <span class="w">student</span></div><h2 class="title" id="learn-t3-h" style=""><span class="w">Each</span> <span class="w">lesson</span> <span class="w">she</span> <span class="w">finishes</span> <span class="w">is</span> <span class="w acc">saved</span></h2></div>
+    <div id="learn-t4" class="tblock clip" data-start="24.4" data-duration="3.7" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="learn-t4-k"><span class="w">Ayesha,</span> <span class="w">student</span></div><h2 class="title" id="learn-t4-h" style=""><span class="w">My</span> <span class="w">Courses</span> <span class="w">shows</span> <span class="w">the</span> <span class="w">same</span> <span class="w acc">100%</span></h2></div>
+    <div id="learn-t5" class="tblock clip" data-start="28.4" data-duration="7.2" data-track-index="2" style="left:120px;top:190px;width:560px"><h2 class="title" id="learn-t5-h" style=""><span class="w">Refresh</span> <span class="w">the</span> <span class="w">page.</span> <span class="w">Still</span> <span class="w acc">100%</span></h2></div>
+    <div id="learn-cur1" class="cursor clip" data-start="2.2" data-duration="1.9" data-track-index="4" data-layout-allow-overflow><div class="cur-in" id="learn-cur1-in"><svg viewBox="0 0 34 40" width="34" height="40"><path d="M3 2 L3 31 L10.5 24 L16 37 L21.5 34.6 L16 22 L26 22 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg></div></div>
+    <div id="learn-cur2" class="cursor clip" data-start="10.4" data-duration="1.7" data-track-index="4" data-layout-allow-overflow><div class="cur-in" id="learn-cur2-in"><svg viewBox="0 0 34 40" width="34" height="40"><path d="M3 2 L3 31 L10.5 24 L16 37 L21.5 34.6 L16 22 L26 22 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg></div></div>
+    <div id="learn-cur3" class="cursor clip" data-start="34.2" data-duration="1.4" data-track-index="4" data-layout-allow-overflow><div class="cur-in" id="learn-cur3-in"><svg viewBox="0 0 34 40" width="34" height="40"><path d="M3 2 L3 31 L10.5 24 L16 37 L21.5 34.6 L16 22 L26 22 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg></div></div>
+    <div id="learn-n25" class="bignum clip" data-start="12" data-duration="4.2" data-track-index="6"><span id="learn-n25-n">25%</span><small>of Modern JavaScript Foundations</small></div>
+    <div id="learn-n75" class="bignum clip" data-start="16.3" data-duration="3.9" data-track-index="6"><span id="learn-n75-n">75%</span><small>of Modern JavaScript Foundations</small></div>
+    <div id="learn-n100" class="bignum clip" data-start="20.3" data-duration="3.8" data-track-index="6"><span id="learn-n100-n">100%</span><small>of Modern JavaScript Foundations</small></div>
+    <div id="learn-rows" class="clip" data-start="30.2" data-duration="5.4" data-track-index="6" style="position:absolute;left:120px;top:370px;width:580px">
+      <div class="rows-h">lesson_progresses: one row per finished lesson</div>
+      <div class="row" id="learn-r1"><b>Ayesha</b> · Lesson 1 <i>✓</i></div>
+      <div class="row" id="learn-r2"><b>Ayesha</b> · Lesson 2 <i>✓</i></div>
+      <div class="row" id="learn-r3"><b>Ayesha</b> · Lesson 3 <i>✓</i></div>
+      <div class="row" id="learn-r4"><b>Ayesha</b> · Lesson 4 <i>✓</i></div>
+      <div class="formula" id="learn-f">4 rows ÷ 4 lessons = <em>100%</em><span>derived on every read, never stored</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#learn-shot1-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 0);
+    tl.fromTo('#learn-shot1-img', { x: 0, y: 0, scale: 0.5093 }, { x: -385, y: -41, scale: 0.6875, duration: 1.4, ease: 'power2.inOut', immediateRender: false }, 1);
+    tl.fromTo('#learn-shot1-img', { x: -385, y: -41, scale: 0.6875 }, { x: -3079.7, y: -1031.3, scale: 2.1389, duration: 0.4, ease: 'power3.in', immediateRender: false }, 3.95);
+    tl.fromTo('#learn-shot1-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 0);
+    tl.set('#learn-shot2-img', { x: -44, y: 0, scale: 0.55, transformOrigin: '0 0' }, 4.4);
+    tl.fromTo('#learn-shot2-img', { x: -44, y: 0, scale: 0.55 }, { x: 0, y: 0, scale: 0.5093, duration: 0.45, ease: 'expo.out', immediateRender: false }, 4.45);
+    tl.fromTo('#learn-shot2-img', { x: 0, y: 0, scale: 0.5093 }, { x: -275, y: 0, scale: 0.6366, duration: 3.2, ease: 'power2.inOut', immediateRender: false }, 5.4);
+    tl.fromTo('#learn-shot2-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 4.4);
+    tl.to('#learn-shot2-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 8.81);
+    tl.set('#learn-shot3-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 9);
+    tl.fromTo('#learn-shot3-img', { x: 0, y: 0, scale: 0.5093 }, { x: -231.2, y: -79.7, scale: 0.662, duration: 1.2, ease: 'power2.inOut', immediateRender: false }, 9.3);
+    tl.fromTo('#learn-shot3-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 9);
+    tl.set('#learn-shot4-img', { x: -231.2, y: -53.2, scale: 0.662, transformOrigin: '0 0' }, 11.9);
+    tl.fromTo('#learn-shot4-img', { x: -231.2, y: -53.2, scale: 0.662 }, { x: -353.9, y: -82.7, scale: 0.7231, duration: 3.6, ease: 'power2.inOut', immediateRender: false }, 12.4);
+    tl.to('#learn-shot4-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 16.01);
+    tl.set('#learn-shot5-img', { x: -231.2, y: -26.7, scale: 0.662, transformOrigin: '0 0' }, 16.2);
+    tl.fromTo('#learn-shot5-img', { x: -231.2, y: -26.7, scale: 0.662 }, { x: -353.9, y: -82.7, scale: 0.7231, duration: 3.4, ease: 'power2.inOut', immediateRender: false }, 16.6);
+    tl.fromTo('#learn-shot5-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 16.2);
+    tl.to('#learn-shot5-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 20.01);
+    tl.set('#learn-shot6-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 20.2);
+    tl.fromTo('#learn-shot6-img', { x: 0, y: 0, scale: 0.5093 }, { x: -9.2, y: 0, scale: 0.6213, duration: 3.4, ease: 'power2.inOut', immediateRender: false }, 20.6);
+    tl.fromTo('#learn-shot6-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 20.2);
+    tl.to('#learn-shot6-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 24.01);
+    tl.set('#learn-shot7-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 24.2);
+    tl.fromTo('#learn-shot7-img', { x: 0, y: 0, scale: 0.5093 }, { x: 0, y: -240.1, scale: 0.6875, duration: 1.6, ease: 'power2.inOut', immediateRender: false }, 24.6);
+    tl.fromTo('#learn-shot7-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 24.2);
+    tl.to('#learn-shot7-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 28.01);
+    tl.set('#learn-shot8-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 28.2);
+    tl.fromTo('#learn-shot8-img', { x: 0, y: 0, scale: 0.5093 }, { x: -275, y: -118.8, scale: 0.6366, duration: 0.6, ease: 'power2.inOut', immediateRender: false }, 34);
+    tl.fromTo('#learn-shot8-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 28.2);
+    tl.to('#learn-win', { scale: 1.7, opacity: 0, filter: 'blur(10px)', transformOrigin: '96% 75%', duration: 0.42, ease: 'power3.in' }, 35.56);
+    tl.set('#learn-t1 .w', { opacity: 0 }, 0.2);
+    tl.fromTo('#learn-t1 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 0.22);
+    tl.to('#learn-t1 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 3.94);
+    tl.set('#learn-t2 .w', { opacity: 0 }, 4.6);
+    tl.fromTo('#learn-t2 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 4.62);
+    tl.to('#learn-t2 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 8.54);
+    tl.set('#learn-t3 .w', { opacity: 0 }, 9.1);
+    tl.fromTo('#learn-t3 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 9.12);
+    tl.to('#learn-t3 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 23.84);
+    tl.set('#learn-t4 .w', { opacity: 0 }, 24.4);
+    tl.fromTo('#learn-t4 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 24.42);
+    tl.to('#learn-t4 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 27.84);
+    tl.set('#learn-t5 .w', { opacity: 0 }, 28.4);
+    tl.fromTo('#learn-t5 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 28.42);
+    tl.to('#learn-t5 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 35.34);
+    tl.set('#learn-cur1-in', { x: 1781.7, y: 819.1, opacity: 0 }, 2.2);
+    tl.to('#learn-cur1-in', { opacity: 1, duration: 0.15 }, 2.2);
+    tl.to('#learn-cur1-in', { x: 1518.7, y: 617.1, duration: 0.7, ease: 'power3.inOut' }, 2.75);
+    tl.to('#learn-cur1-in', { scale: 0.86, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '3px 2px' }, 3.5);
+    tl.to('#learn-cur1-in', { opacity: 0, duration: 0.15 }, 3.93);
+    tl.set('#learn-cur2-in', { x: 1549.3, y: 813, opacity: 0 }, 10.4);
+    tl.to('#learn-cur2-in', { opacity: 1, duration: 0.15 }, 10.4);
+    tl.to('#learn-cur2-in', { x: 1286.3, y: 611, duration: 0.7, ease: 'power3.inOut' }, 10.85);
+    tl.to('#learn-cur2-in', { scale: 0.86, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '3px 2px' }, 11.6);
+    tl.to('#learn-cur2-in', { opacity: 0, duration: 0.15 }, 11.93);
+    tl.set('#learn-cur3-in', { x: 1855.6, y: 762, opacity: 0 }, 34.2);
+    tl.to('#learn-cur3-in', { opacity: 1, duration: 0.15 }, 34.2);
+    tl.to('#learn-cur3-in', { x: 1592.6, y: 560, duration: 0.7, ease: 'power3.inOut' }, 34.45);
+    tl.to('#learn-cur3-in', { scale: 0.86, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '3px 2px' }, 35.2);
+    tl.to('#learn-cur3-in', { opacity: 0, duration: 0.15 }, 35.43);
+    
+    for (const [id, at] of [['learn-n25', 12.0], ['learn-n75', 16.3], ['learn-n100', 20.3]]) {
+      tl.fromTo('#' + id + '-n', { opacity: 0, scale: 1.12, filter: 'blur(10px)', transformOrigin: '0% 50%' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.35, ease: 'expo.out', immediateRender: false }, at + 0.02);
+      tl.set('#' + id + '-n', { opacity: 0 }, at);
+      tl.fromTo('#' + id + ' small', { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, at + 0.2);
+      tl.set('#' + id + ' small', { opacity: 0 }, at);
+    }
+    tl.to('#learn-n100-n, #learn-n100 small', { opacity: 0, filter: 'blur(6px)', duration: 0.16, ease: 'power3.in' }, 23.85);
+    tl.fromTo('#learn-rows .rows-h, #learn-rows .row', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, stagger: 0.35, ease: 'power2.out', immediateRender: false }, 30.22);
+    tl.set('#learn-rows .rows-h, #learn-rows .row, #learn-f', { opacity: 0 }, 30.2);
+    tl.fromTo('#learn-f', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.25, ease: 'expo.out', immediateRender: false }, 32.2);
+    tl.to('#learn-rows', { opacity: 0, filter: 'blur(6px)', duration: 0.18, ease: 'power3.in' }, 35.35);
+    tl.set({}, {}, 36);
+    window.__timelines["learn"] = tl;
+  </script>
+</template>

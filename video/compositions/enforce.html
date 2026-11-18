@@ -1,0 +1,93 @@
+<template>
+  <style>
+
+@font-face { font-family: 'Space Grotesk'; src: url('assets/fonts/space-grotesk-latin.woff2') format('woff2'); font-weight: 300 700; font-display: block; }
+#root { position: absolute; inset: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+.ground { position: absolute; inset: 0; }
+.win { position: absolute; background: #FFFFFF; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 60px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06); }
+.bar { position: absolute; left: 0; top: 0; right: 0; height: 44px; background: #F1F5F9;
+  border-bottom: 1px solid #E2E8F0; }
+.dot { position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #CBD5E1; }
+.url { position: absolute; left: 96px; top: 8px; height: 28px; line-height: 28px; padding: 0 14px;
+  background: #FFFFFF; border-radius: 8px; font: 500 17px 'Inter', sans-serif; color: #64748B; white-space: nowrap; }
+.vp { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; overflow: hidden; background: #F8FAFB; }
+.shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.shot img { position: absolute; left: 0; top: 0; width: 2160px; height: 1350px; }
+.tblock { position: absolute; }
+.kicker { font: 400 30px 'Inter', sans-serif; color: #475569; margin-bottom: 14px; }
+.title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.08;
+  letter-spacing: -0.015em; color: #0F172A; }
+.title .w, .kicker .w { display: inline-block; }
+.title .acc { color: #0D9488; }
+.cursor { position: absolute; left: 0; top: 0; width: 1px; height: 1px; z-index: 30; }
+.cur-in { position: absolute; left: 0; top: 0; width: 34px; height: 40px; }
+.callout { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 25; pointer-events: none; }
+.callout svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.label { position: absolute; background: #0F172A; color: #FFFFFF; font: 700 24px 'Inter', sans-serif;
+  padding: 10px 18px; border-radius: 8px; white-space: nowrap; font-size: 28px; }
+.title .acc { color: #2DD4BF; }
+.gate { position: absolute; left: 980px; width: 820px; height: 168px; border: 2px solid #134E4A; border-radius: 16px; background: #0A1A18; padding: 26px 30px; }
+.gate h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; color: #ECFEFF; }
+.gate h3 em { font-style: normal; color: #2DD4BF; margin-right: 14px; }
+.gate p { font: 400 28px 'JetBrains Mono', monospace; color: #94A3B8; margin-top: 12px; }
+.mark { position: absolute; right: 30px; top: 46px; font: 700 54px 'Inter', sans-serif; }
+.req { position: absolute; left: 120px; top: 470px; width: 820px; background: #ECFEFF; color: #030A09; border-radius: 14px; padding: 22px 26px; font: 700 28px 'Inter', sans-serif; }
+.req span { display: block; font: 400 28px 'JetBrains Mono', monospace; color: #0F766E; margin-top: 8px; }
+.verdict { position: absolute; left: 120px; top: 640px; width: 820px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 84px; color: #F87171; }
+.verdict span { display: block; font: 400 28px 'Inter', sans-serif; color: #FCA5A5; margin-top: 8px; }
+.code { position: absolute; left: 120px; top: 330px; width: 1680px; background: #0A1A18; border: 2px solid #134E4A; border-radius: 16px; padding: 26px 28px; font: 400 32px/1.6 'JetBrains Mono', monospace; color: #CBD5E1; white-space: pre; }
+.code .hl { background: rgba(45,212,191,0.16); color: #ECFEFF; display: inline-block; width: 100%; }
+.code .cm { color: #64748B; }
+  </style>
+  <div id="root" data-composition-id="enforce" data-width="1920" data-height="1080">
+    <div class="ground" id="enforce-ground" style="background:#030A09"></div>
+    <div id="enforce-t1" class="tblock clip" data-start="0.2" data-duration="3.4" data-track-index="2" style="left:120px;top:140px;width:820px"><h2 class="title" id="enforce-t1-h" style="color:#ECFEFF;"><span class="w">Hiding</span> <span class="w">a</span> <span class="w">button</span> <span class="w">isn’t</span> <span class="w acc">security</span></h2></div>
+    <div id="enforce-t2" class="tblock clip" data-start="3.8" data-duration="6.8" data-track-index="2" style="left:120px;top:140px;width:820px"><h2 class="title" id="enforce-t2-h" style="color:#ECFEFF;"><span class="w">Every</span> <span class="w">request</span> <span class="w">clears</span> <span class="w">three</span> <span class="w acc">server</span> <span class="w">checks</span></h2></div>
+    <div id="enforce-t3" class="tblock clip" data-start="10.9" data-duration="6.8" data-track-index="2" style="left:120px;top:140px;width:820px"><h2 class="title" id="enforce-t3-h" style="color:#ECFEFF;"><span class="w">Each</span> <span class="w">rule</span> <span class="w">lives</span> <span class="w">in</span> <span class="w acc">one</span> <span class="w">place</span></h2></div>
+    <div id="enforce-gates" class="clip" data-start="3.9" data-duration="6.9" data-track-index="6" style="position:absolute;inset:0">
+      <div class="gate" id="enforce-g1" style="top:250px"><h3><em>1</em>Permission table</h3><p>src/rbac/permissions.js · synced on boot</p><div class="mark" id="enforce-m1" style="color:#2DD4BF">✓</div></div>
+      <div class="gate" id="enforce-g2" style="top:450px"><h3><em>2</em>Route policy</h3><p>global::has-role · src/policies/has-role.js</p><div class="mark" id="enforce-m2" style="color:#2DD4BF">✓</div></div>
+      <div class="gate" id="enforce-g3" style="top:650px"><h3><em>3</em>Ownership check</h3><p>canManageCourse · src/utils/authz.js</p><div class="mark" id="enforce-m3" style="color:#F87171">✕</div></div>
+    </div>
+    <div id="enforce-req" class="req clip" data-start="4.6" data-duration="6.2" data-track-index="7">Rafid (Instructor) edits Nusrat’s course<span>PUT /api/courses/building-apis-with-strapi</span></div>
+    <div id="enforce-403" class="verdict clip" data-start="7.6" data-duration="3.2" data-track-index="8">403<span>“You can only edit your own courses”</span></div>
+    <div id="enforce-code" class="code clip" data-hold data-start="11.0" data-duration="6.6" data-track-index="7"><span class="cm">// backend/src/utils/authz.js</span>
+const canManageCourse = (user, course) =&gt; {
+  if (!user || !course) return false;
+  if (hasPlatformReach(user)) return true;
+<span class="hl">  if (isInstructor(user)) return course.owner?.id === user.id;</span>
+  return false;
+};</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#enforce-t1 .w', { opacity: 0 }, 0.2);
+    tl.fromTo('#enforce-t1 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 0.22);
+    tl.to('#enforce-t1 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 3.34);
+    tl.set('#enforce-t2 .w', { opacity: 0 }, 3.8);
+    tl.fromTo('#enforce-t2 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 3.82);
+    tl.to('#enforce-t2 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 10.34);
+    tl.set('#enforce-t3 .w', { opacity: 0 }, 10.9);
+    tl.fromTo('#enforce-t3 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 10.92);
+    tl.to('#enforce-t3 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 17.44);
+    tl.fromTo('#enforce-gates .gate', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.3, stagger: 0.2, ease: 'expo.out', immediateRender: false }, 3.92);
+    tl.set('#enforce-gates .gate, #enforce-gates .mark', { opacity: 0 }, 3.9);
+    tl.fromTo('#enforce-req', { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, 4.62);
+    tl.set('#enforce-req', { opacity: 0 }, 4.6);
+    tl.fromTo('#enforce-m1', { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'expo.out', immediateRender: false }, 5.6);
+    tl.to('#enforce-g1', { borderColor: '#2DD4BF', duration: 0.25 }, 5.6);
+    tl.fromTo('#enforce-m2', { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'expo.out', immediateRender: false }, 6.4);
+    tl.to('#enforce-g2', { borderColor: '#2DD4BF', duration: 0.25 }, 6.4);
+    tl.fromTo('#enforce-m3', { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'expo.out', immediateRender: false }, 7.2);
+    tl.to('#enforce-g3', { borderColor: '#F87171', duration: 0.25 }, 7.2);
+    tl.fromTo('#enforce-403', { opacity: 0, scale: 1.15, filter: 'blur(8px)', transformOrigin: '0% 50%' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.3, ease: 'expo.out', immediateRender: false }, 7.62);
+    tl.set('#enforce-403', { opacity: 0 }, 7.6);
+    tl.to('#enforce-req, #enforce-403, #enforce-gates', { opacity: 0, filter: 'blur(6px)', duration: 0.2, ease: 'power3.in' }, 10.55);
+    tl.fromTo('#enforce-code', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.3, ease: 'expo.out', immediateRender: false }, 11.02);
+    tl.set('#enforce-code', { opacity: 0 }, 11.0);
+    tl.to('#enforce-code', { opacity: 0, filter: 'blur(8px)', duration: 0.25, ease: 'power3.in' }, 17.35);
+    tl.set({}, {}, 18);
+    window.__timelines["enforce"] = tl;
+  </script>
+</template>

@@ -1,0 +1,127 @@
+<template>
+  <style>
+
+@font-face { font-family: 'Space Grotesk'; src: url('assets/fonts/space-grotesk-latin.woff2') format('woff2'); font-weight: 300 700; font-display: block; }
+#root { position: absolute; inset: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+.ground { position: absolute; inset: 0; }
+.win { position: absolute; background: #FFFFFF; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 60px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06); }
+.bar { position: absolute; left: 0; top: 0; right: 0; height: 44px; background: #F1F5F9;
+  border-bottom: 1px solid #E2E8F0; }
+.dot { position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #CBD5E1; }
+.url { position: absolute; left: 96px; top: 8px; height: 28px; line-height: 28px; padding: 0 14px;
+  background: #FFFFFF; border-radius: 8px; font: 500 17px 'Inter', sans-serif; color: #64748B; white-space: nowrap; }
+.vp { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; overflow: hidden; background: #F8FAFB; }
+.shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.shot img { position: absolute; left: 0; top: 0; width: 2160px; height: 1350px; }
+.tblock { position: absolute; }
+.kicker { font: 400 30px 'Inter', sans-serif; color: #475569; margin-bottom: 14px; }
+.title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.08;
+  letter-spacing: -0.015em; color: #0F172A; }
+.title .w, .kicker .w { display: inline-block; }
+.title .acc { color: #0D9488; }
+.cursor { position: absolute; left: 0; top: 0; width: 1px; height: 1px; z-index: 30; }
+.cur-in { position: absolute; left: 0; top: 0; width: 34px; height: 40px; }
+.callout { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 25; pointer-events: none; }
+.callout svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.label { position: absolute; background: #0F172A; color: #FFFFFF; font: 700 24px 'Inter', sans-serif;
+  padding: 10px 18px; border-radius: 8px; white-space: nowrap; font-size: 28px; }
+
+  </style>
+  <div id="root" data-composition-id="exam" data-width="1920" data-height="1080">
+    <div class="ground" id="exam-ground" style="background:#F8FAFB"></div>
+    <div class="win" id="exam-win" data-layout-allow-overflow style="left:180px;top:236px;width:1560px;height:1038px">
+    <div class="bar"><i class="dot" style="left:18px"></i><i class="dot" style="left:38px"></i><i class="dot" style="left:58px"></i>
+    <span id="exam-url1" class="url clip" data-layout-ignore data-start="0" data-duration="4" data-track-index="3">localhost:3000/learn/modern-javascript-foundations/quiz</span>
+    <span id="exam-url2" class="url clip" data-layout-ignore data-start="4" data-duration="4.9" data-track-index="3">localhost:3000/learn/modern-javascript-foundations/quiz</span>
+    <span id="exam-url3" class="url clip" data-layout-ignore data-start="8.9" data-duration="6.1" data-track-index="3">localhost:3000/learn/modern-javascript-foundations/quiz</span>
+    <span id="exam-url4" class="url clip" data-layout-ignore data-start="15" data-duration="2.8" data-track-index="3">localhost:3000/manage/courses/umf9gxzvizbu02e0eoiyl3rw/grading</span>
+    <span id="exam-url5" class="url clip" data-layout-ignore data-start="17.8" data-duration="3.2" data-track-index="3">localhost:3000/manage/courses/umf9gxzvizbu02e0eoiyl3rw/grading</span>
+    <span id="exam-url6" class="url clip" data-layout-ignore data-start="21" data-duration="3.5" data-track-index="3">localhost:3000/manage/courses/umf9gxzvizbu02e0eoiyl3rw/grading</span>
+    <span id="exam-url7" class="url clip" data-layout-ignore data-start="24.5" data-duration="3.7" data-track-index="3">localhost:3000/my-results</span>
+    <span id="exam-url8" class="url clip" data-layout-ignore data-start="28.2" data-duration="3.8" data-track-index="3">localhost:3000/my-results</span>
+    </div><div class="vp">
+    <div id="exam-shot1" class="shot clip" data-start="0" data-duration="4" data-track-index="1"><img id="exam-shot1-img" src="assets/screens/s18-quiz-answered-top.png" alt=""></div>
+    <div id="exam-shot2" class="shot clip" data-start="4" data-duration="4.9" data-track-index="1"><img id="exam-shot2-img" src="assets/screens/s19-quiz-written-answer.png" alt=""></div>
+    <div id="exam-shot3" class="shot clip" data-start="8.9" data-duration="6.1" data-track-index="1"><img id="exam-shot3-img" src="assets/screens/s20-result-pending.png" alt=""></div>
+    <div id="exam-shot4" class="shot clip" data-start="15" data-duration="2.8" data-track-index="1"><img id="exam-shot4-img" src="assets/screens/s23-grading-written.png" alt=""></div>
+    <div id="exam-shot5" class="shot clip" data-start="17.8" data-duration="3.2" data-track-index="1"><img id="exam-shot5-img" src="assets/screens/s24-grading-marked.png" alt=""></div>
+    <div id="exam-shot6" class="shot clip" data-start="21" data-duration="3.5" data-track-index="1"><img id="exam-shot6-img" src="assets/screens/s25-grading-saved.png" alt=""></div>
+    <div id="exam-shot7" class="shot clip" data-start="24.5" data-duration="3.7" data-track-index="1"><img id="exam-shot7-img" src="assets/screens/s27-my-results.png" alt=""></div>
+    <div id="exam-shot8" class="shot clip" data-start="28.2" data-duration="3.8" data-track-index="1"><img id="exam-shot8-img" src="assets/screens/s28-my-results-feedback.png" alt=""></div>
+    </div></div>
+    <div id="exam-t1" class="tblock clip" data-start="0.2" data-duration="8.4" data-track-index="2" style="left:180px;top:70px;width:1560px"><div class="kicker" id="exam-t1-k"><span class="w">Ayesha,</span> <span class="w">student</span></div><h2 class="title" id="exam-t1-h" style=""><span class="w">The</span> <span class="w">exam:</span> <span class="w">click</span> <span class="w">for</span> <span class="w">MCQ,</span> <span class="w acc">type</span> <span class="w">the</span> <span class="w">written</span> <span class="w">answer</span></h2></div>
+    <div id="exam-t2" class="tblock clip" data-start="9" data-duration="5.8" data-track-index="2" style="left:180px;top:70px;width:1560px"><div class="kicker" id="exam-t2-k"><span class="w">Ayesha,</span> <span class="w">student</span></div><h2 class="title" id="exam-t2-h" style=""><span class="w">MCQ</span> <span class="w">graded</span> <span class="w">instantly.</span> <span class="w">Written:</span> <span class="w acc">awaiting</span> <span class="w acc">review</span></h2></div>
+    <div id="exam-t3" class="tblock clip" data-start="15.1" data-duration="9.2" data-track-index="2" style="left:180px;top:70px;width:1560px"><div class="kicker" id="exam-t3-k"><span class="w">Rafid,</span> <span class="w">instructor</span></div><h2 class="title" id="exam-t3-h" style=""><span class="w">Rafid</span> <span class="w">marks</span> <span class="w">it</span> <span class="w">—</span> <span class="w">the</span> <span class="w">server</span> <span class="w acc">recomputes</span> <span class="w">the</span> <span class="w">score</span></h2></div>
+    <div id="exam-t4" class="tblock clip" data-start="24.6" data-duration="7.1" data-track-index="2" style="left:180px;top:70px;width:1560px"><div class="kicker" id="exam-t4-k"><span class="w">Ayesha,</span> <span class="w">student</span></div><h2 class="title" id="exam-t4-h" style=""><span class="w acc">Passed</span> <span class="w">—</span> <span class="w">with</span> <span class="w">Rafid’s</span> <span class="w">feedback,</span> <span class="w">saved</span> <span class="w">for</span> <span class="w">later</span></h2></div>
+    <div id="exam-cur1" class="cursor clip" data-start="7.3" data-duration="1.5" data-track-index="4" data-layout-allow-overflow><div class="cur-in" id="exam-cur1-in"><svg viewBox="0 0 34 40" width="34" height="40"><path d="M3 2 L3 31 L10.5 24 L16 37 L21.5 34.6 L16 22 L26 22 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg></div></div>
+    <div id="exam-cur2" class="cursor clip" data-start="16.5" data-duration="1.4" data-track-index="4" data-layout-allow-overflow><div class="cur-in" id="exam-cur2-in"><svg viewBox="0 0 34 40" width="34" height="40"><path d="M3 2 L3 31 L10.5 24 L16 37 L21.5 34.6 L16 22 L26 22 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg></div></div>
+    <div id="exam-cur3" class="cursor clip" data-start="19.4" data-duration="1.5" data-track-index="4" data-layout-allow-overflow><div class="cur-in" id="exam-cur3-in"><svg viewBox="0 0 34 40" width="34" height="40"><path d="M3 2 L3 31 L10.5 24 L16 37 L21.5 34.6 L16 22 L26 22 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg></div></div>
+    <div id="exam-co1" class="callout clip" data-start="11" data-duration="3.9" data-track-index="5" data-layout-allow-overflow data-layout-allow-occlusion><svg><line id="exam-co1-ln" x1="1355.9" y1="759.4" x2="1295.9" y2="909.4" stroke="#14B8A6" stroke-width="2.5" stroke-dasharray="162" stroke-dashoffset="162"/><circle id="exam-co1-dot" cx="1355.9" cy="759.4" r="7" fill="#14B8A6"/></svg><div class="label" id="exam-co1-lb" style="right:630.0999999999999px;top:885.4px">3 of 4 so far — no verdict yet</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#exam-shot1-img', { x: 0, y: 0, scale: 0.7222, transformOrigin: '0 0' }, 0);
+    tl.fromTo('#exam-shot1-img', { x: 0, y: 0, scale: 0.7222 }, { x: -78, y: 0, scale: 0.7944, duration: 2.6, ease: 'power2.inOut', immediateRender: false }, 0.8);
+    tl.to('#exam-shot1-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 3.81);
+    tl.set('#exam-shot2-img', { x: 0, y: 0, scale: 0.7222, transformOrigin: '0 0' }, 4);
+    tl.fromTo('#exam-shot2-img', { x: 0, y: 0, scale: 0.7222 }, { x: -195, y: -116.9, scale: 0.9028, duration: 1.4, ease: 'power2.inOut', immediateRender: false }, 4.4);
+    tl.fromTo('#exam-shot2-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 4);
+    tl.to('#exam-shot2-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 8.71);
+    tl.set('#exam-shot3-img', { x: 0, y: 0, scale: 0.7222, transformOrigin: '0 0' }, 8.9);
+    tl.fromTo('#exam-shot3-img', { x: 0, y: 0, scale: 0.7222 }, { x: -273, y: -68.5, scale: 0.975, duration: 1.4, ease: 'power2.inOut', immediateRender: false }, 9.4);
+    tl.fromTo('#exam-shot3-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 8.9);
+    tl.to('#exam-shot3-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 14.81);
+    tl.set('#exam-shot4-img', { x: -117, y: -1.3, scale: 0.8306, transformOrigin: '0 0' }, 15);
+    tl.fromTo('#exam-shot4-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 15);
+    tl.set('#exam-shot5-img', { x: -117, y: -1.3, scale: 0.8306, transformOrigin: '0 0' }, 17.8);
+    tl.to('#exam-shot5-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 20.81);
+    tl.set('#exam-shot6-img', { x: 0, y: 0, scale: 0.7222, transformOrigin: '0 0' }, 21);
+    tl.fromTo('#exam-shot6-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 21);
+    tl.to('#exam-shot6-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 24.31);
+    tl.set('#exam-shot7-img', { x: 0, y: 0, scale: 0.7222, transformOrigin: '0 0' }, 24.5);
+    tl.fromTo('#exam-shot7-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 24.5);
+    tl.to('#exam-shot7-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 28.01);
+    tl.set('#exam-shot8-img', { x: 0, y: 0, scale: 0.7222, transformOrigin: '0 0' }, 28.2);
+    tl.fromTo('#exam-shot8-img', { x: 0, y: 0, scale: 0.7222 }, { x: 0, y: -273.5, scale: 0.9389, duration: 1.6, ease: 'power2.inOut', immediateRender: false }, 28.6);
+    tl.fromTo('#exam-shot8-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 28.2);
+    tl.set('#exam-win', { scale: 1.06, opacity: 0 }, 0);
+    tl.fromTo('#exam-win', { scale: 1.06, opacity: 0, filter: 'blur(8px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.45, ease: 'expo.out', immediateRender: false }, 0.001);
+    tl.to('#exam-win', { x: -220, opacity: 0, filter: 'blur(12px)', duration: 0.3, ease: 'power3.in' }, 31.68);
+    tl.set('#exam-t1 .w', { opacity: 0 }, 0.2);
+    tl.fromTo('#exam-t1 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 0.22);
+    tl.to('#exam-t1 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 8.34);
+    tl.set('#exam-t2 .w', { opacity: 0 }, 9);
+    tl.fromTo('#exam-t2 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 9.02);
+    tl.to('#exam-t2 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 14.54);
+    tl.set('#exam-t3 .w', { opacity: 0 }, 15.1);
+    tl.fromTo('#exam-t3 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 15.12);
+    tl.to('#exam-t3 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 24.04);
+    tl.set('#exam-t4 .w', { opacity: 0 }, 24.6);
+    tl.fromTo('#exam-t4 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 24.62);
+    tl.to('#exam-t4 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 31.44);
+    tl.set('#exam-cur1-in', { x: 839.9, y: 1203.6, opacity: 0 }, 7.3);
+    tl.to('#exam-cur1-in', { opacity: 1, duration: 0.15 }, 7.3);
+    tl.to('#exam-cur1-in', { x: 576.9, y: 1001.6, duration: 0.7, ease: 'power3.inOut' }, 7.65);
+    tl.to('#exam-cur1-in', { scale: 0.86, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '3px 2px' }, 8.4);
+    tl.to('#exam-cur1-in', { opacity: 0, duration: 0.15 }, 8.63);
+    tl.set('#exam-cur2-in', { x: 540.6, y: 1038.5, opacity: 0 }, 16.5);
+    tl.to('#exam-cur2-in', { opacity: 1, duration: 0.15 }, 16.5);
+    tl.to('#exam-cur2-in', { x: 277.6, y: 836.5, duration: 0.7, ease: 'power3.inOut' }, 16.85);
+    tl.to('#exam-cur2-in', { scale: 0.86, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '3px 2px' }, 17.6);
+    tl.to('#exam-cur2-in', { opacity: 0, duration: 0.15 }, 17.73);
+    tl.set('#exam-cur3-in', { x: 538.1, y: 1199.7, opacity: 0 }, 19.4);
+    tl.to('#exam-cur3-in', { opacity: 1, duration: 0.15 }, 19.4);
+    tl.to('#exam-cur3-in', { x: 275.1, y: 997.7, duration: 0.7, ease: 'power3.inOut' }, 19.85);
+    tl.to('#exam-cur3-in', { scale: 0.86, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '3px 2px' }, 20.6);
+    tl.to('#exam-cur3-in', { opacity: 0, duration: 0.15 }, 20.73);
+    tl.set('#exam-co1-dot', { scale: 0, transformOrigin: '50% 50%' }, 11);
+    tl.set('#exam-co1-lb', { opacity: 0 }, 11);
+    tl.fromTo('#exam-co1-dot', { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.25, ease: 'expo.out', immediateRender: false }, 11.01);
+    tl.fromTo('#exam-co1-ln', { attr: { 'stroke-dashoffset': 162 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 0.3, ease: 'power2.out', immediateRender: false }, 11.08);
+    tl.fromTo('#exam-co1-lb', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power2.out', immediateRender: false }, 11.3);
+    tl.to('#exam-co1', { opacity: 0, duration: 0.15, ease: 'power3.in' }, 14.73);
+    tl.set({}, {}, 32);
+    window.__timelines["exam"] = tl;
+  </script>
+</template>

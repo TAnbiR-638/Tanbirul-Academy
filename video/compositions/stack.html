@@ -1,0 +1,76 @@
+<template>
+  <style>
+
+@font-face { font-family: 'Space Grotesk'; src: url('assets/fonts/space-grotesk-latin.woff2') format('woff2'); font-weight: 300 700; font-display: block; }
+#root { position: absolute; inset: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+.ground { position: absolute; inset: 0; }
+.win { position: absolute; background: #FFFFFF; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 60px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06); }
+.bar { position: absolute; left: 0; top: 0; right: 0; height: 44px; background: #F1F5F9;
+  border-bottom: 1px solid #E2E8F0; }
+.dot { position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #CBD5E1; }
+.url { position: absolute; left: 96px; top: 8px; height: 28px; line-height: 28px; padding: 0 14px;
+  background: #FFFFFF; border-radius: 8px; font: 500 17px 'Inter', sans-serif; color: #64748B; white-space: nowrap; }
+.vp { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; overflow: hidden; background: #F8FAFB; }
+.shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.shot img { position: absolute; left: 0; top: 0; width: 2160px; height: 1350px; }
+.tblock { position: absolute; }
+.kicker { font: 400 30px 'Inter', sans-serif; color: #475569; margin-bottom: 14px; }
+.title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.08;
+  letter-spacing: -0.015em; color: #0F172A; }
+.title .w, .kicker .w { display: inline-block; }
+.title .acc { color: #0D9488; }
+.cursor { position: absolute; left: 0; top: 0; width: 1px; height: 1px; z-index: 30; }
+.cur-in { position: absolute; left: 0; top: 0; width: 34px; height: 40px; }
+.callout { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 25; pointer-events: none; }
+.callout svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.label { position: absolute; background: #0F172A; color: #FFFFFF; font: 700 24px 'Inter', sans-serif;
+  padding: 10px 18px; border-radius: 8px; white-space: nowrap; font-size: 28px; }
+.title .acc { color: #2DD4BF; }
+.node { position: absolute; top: 300px; width: 480px; height: 190px; border: 2px solid #2DD4BF; border-radius: 18px; background: #0A1A18; padding: 30px 32px; }
+.node h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 48px; color: #ECFEFF; }
+.node p { font: 400 28px 'Inter', sans-serif; color: #99F6E4; margin-top: 12px; }
+.link { position: absolute; top: 394px; height: 2px; background: #2DD4BF; transform-origin: 0 50%; }
+.link-l { position: absolute; top: 410px; font: 400 21px 'Inter', sans-serif; color: #94A3B8; text-align: center; width: 150px; }
+.term { position: absolute; left: 120px; top: 600px; width: 1680px; height: 360px; background: #0A1A18; border: 2px solid #134E4A; border-radius: 18px; padding: 34px 40px; font: 400 28px/1.75 'JetBrains Mono', monospace; color: #CBD5E1; }
+.term .p { color: #2DD4BF; } .term .ok { color: #4ADE80; } .term .dim { color: #94A3B8; }
+  </style>
+  <div id="root" data-composition-id="stack" data-width="1920" data-height="1080">
+    <div class="ground" id="stack-ground" style="background:#030A09"></div>
+    <div id="stack-t1" class="tblock clip" data-start="0.2" data-duration="8.2" data-track-index="2" style="left:120px;top:90px;width:1680px"><h2 class="title" id="stack-t1-h" style="font-size:56px;color:#ECFEFF;"><span class="w">Under</span> <span class="w">the</span> <span class="w">hood:</span> <span class="w">three</span> <span class="w">pieces,</span> <span class="w">one</span> <span class="w acc">Docker</span> <span class="w">command</span></h2></div>
+    <div id="stack-diagram" class="clip" data-start="0.6" data-duration="8.0" data-track-index="6" style="position:absolute;inset:0">
+      <div class="node" id="stack-n1" style="left:120px"><h3>Next.js 15</h3><p>Frontend · Vercel</p></div>
+      <div class="link" id="stack-l1" style="left:600px;width:120px"></div>
+      <div class="node" id="stack-n2" style="left:720px"><h3>Strapi 5</h3><p>API + CMS · Railway</p></div>
+      <div class="link" id="stack-l2" style="left:1200px;width:120px"></div>
+      <div class="node" id="stack-n3" style="left:1320px"><h3>PostgreSQL</h3><p>Docker · Railway</p></div>
+    </div>
+    <div id="stack-term" class="term clip" data-start="4.2" data-duration="4.4" data-track-index="7">
+      <div id="stack-tl1"><span class="p">$</span> docker compose up -d</div>
+      <div id="stack-tl2"><span class="ok">✔</span> Container tanbirul-academy-postgres-1 <span class="ok">Started</span></div>
+      <div id="stack-tl3"><span class="ok">✔</span> Container tanbirul-academy-mailpit-1 <span class="ok">Started</span></div>
+      <div id="stack-tl4" class="dim">Postgres → localhost:5433 · Mailpit inbox → localhost:8025</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#stack-t1 .w', { opacity: 0 }, 0.2);
+    tl.fromTo('#stack-t1 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 0.22);
+    tl.to('#stack-t1 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 8.14);
+    tl.fromTo('#stack-n1, #stack-n2, #stack-n3', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.3, stagger: 1.0, ease: 'expo.out', immediateRender: false }, 0.62);
+    tl.set('#stack-n1, #stack-n2, #stack-n3', { opacity: 0 }, 0.6);
+    tl.fromTo('#stack-l1', { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'power2.inOut', immediateRender: false }, 1.2);
+    tl.set('#stack-l1, #stack-l2', { scaleX: 0 }, 0.6);
+    tl.fromTo('#stack-l2', { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'power2.inOut', immediateRender: false }, 2.2);
+    tl.fromTo('#stack-term', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.3, ease: 'expo.out', immediateRender: false }, 4.22);
+    tl.set('#stack-term, #stack-tl1, #stack-tl2, #stack-tl3, #stack-tl4', { opacity: 0 }, 4.2);
+    tl.to('#stack-tl1', { opacity: 1, duration: 0.12 }, 4.6);
+    tl.to('#stack-tl2', { opacity: 1, duration: 0.12 }, 5.4);
+    tl.to('#stack-tl3', { opacity: 1, duration: 0.12 }, 5.8);
+    tl.to('#stack-tl4', { opacity: 1, duration: 0.2 }, 6.5);
+    tl.to('#stack-diagram, #stack-term', { opacity: 0, filter: 'blur(8px)', duration: 0.25, ease: 'power3.in' }, 8.3);
+    tl.to('#stack-ground', { backgroundColor: '#F8FAFB', duration: 0.4, ease: 'power2.inOut' }, 8.6);
+    tl.set({}, {}, 9);
+    window.__timelines["stack"] = tl;
+  </script>
+</template>

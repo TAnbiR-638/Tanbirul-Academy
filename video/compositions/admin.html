@@ -1,0 +1,92 @@
+<template>
+  <style>
+
+@font-face { font-family: 'Space Grotesk'; src: url('assets/fonts/space-grotesk-latin.woff2') format('woff2'); font-weight: 300 700; font-display: block; }
+#root { position: absolute; inset: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+.ground { position: absolute; inset: 0; }
+.win { position: absolute; background: #FFFFFF; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 60px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06); }
+.bar { position: absolute; left: 0; top: 0; right: 0; height: 44px; background: #F1F5F9;
+  border-bottom: 1px solid #E2E8F0; }
+.dot { position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #CBD5E1; }
+.url { position: absolute; left: 96px; top: 8px; height: 28px; line-height: 28px; padding: 0 14px;
+  background: #FFFFFF; border-radius: 8px; font: 500 17px 'Inter', sans-serif; color: #64748B; white-space: nowrap; }
+.vp { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; overflow: hidden; background: #F8FAFB; }
+.shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.shot img { position: absolute; left: 0; top: 0; width: 2160px; height: 1350px; }
+.tblock { position: absolute; }
+.kicker { font: 400 30px 'Inter', sans-serif; color: #475569; margin-bottom: 14px; }
+.title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.08;
+  letter-spacing: -0.015em; color: #0F172A; }
+.title .w, .kicker .w { display: inline-block; }
+.title .acc { color: #0D9488; }
+.cursor { position: absolute; left: 0; top: 0; width: 1px; height: 1px; z-index: 30; }
+.cur-in { position: absolute; left: 0; top: 0; width: 34px; height: 40px; }
+.callout { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 25; pointer-events: none; }
+.callout svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.label { position: absolute; background: #0F172A; color: #FFFFFF; font: 700 24px 'Inter', sans-serif;
+  padding: 10px 18px; border-radius: 8px; white-space: nowrap; font-size: 28px; }
+
+  </style>
+  <div id="root" data-composition-id="admin" data-width="1920" data-height="1080">
+    <div class="ground" id="admin-ground" style="background:#F8FAFB"></div>
+    <div class="win" id="admin-win" data-layout-allow-overflow style="left:740px;top:174px;width:1100px;height:732px">
+    <div class="bar"><i class="dot" style="left:18px"></i><i class="dot" style="left:38px"></i><i class="dot" style="left:58px"></i>
+    <span id="admin-url1" class="url clip" data-layout-ignore data-start="0" data-duration="6" data-track-index="3">localhost:3000/admin</span>
+    <span id="admin-url2" class="url clip" data-layout-ignore data-start="6" data-duration="6" data-track-index="3">localhost:3000/admin/users</span>
+    <span id="admin-url3" class="url clip" data-layout-ignore data-start="12" data-duration="3.2" data-track-index="3">localhost:3000/admin/users?q=sadia</span>
+    <span id="admin-url4" class="url clip" data-layout-ignore data-start="15.2" data-duration="4.8" data-track-index="3">localhost:3000/admin/users?q=sadia</span>
+    </div><div class="vp">
+    <div id="admin-shot1" class="shot clip" data-start="0" data-duration="6" data-track-index="1"><img id="admin-shot1-img" src="assets/screens/s35-admin-overview.png" alt=""></div>
+    <div id="admin-shot2" class="shot clip" data-start="6" data-duration="6" data-track-index="1"><img id="admin-shot2-img" src="assets/screens/s37-admin-add-user.png" alt=""></div>
+    <div id="admin-shot3" class="shot clip" data-start="12" data-duration="3.2" data-track-index="1"><img id="admin-shot3-img" src="assets/screens/s39-admin-role-select.png" alt=""></div>
+    <div id="admin-shot4" class="shot clip" data-start="15.2" data-duration="4.8" data-track-index="1"><img id="admin-shot4-img" src="assets/screens/s40-admin-role-updated.png" alt=""></div>
+    </div></div>
+    <div id="admin-t1" class="tblock clip" data-start="0.2" data-duration="5.7" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="admin-t1-k"><span class="w">The</span> <span class="w">Admin</span></div><h2 class="title" id="admin-t1-h" style=""><span class="w">The</span> <span class="w">Admin</span> <span class="w">sees</span> <span class="w">the</span> <span class="w">whole</span> <span class="w acc">platform</span></h2></div>
+    <div id="admin-t2" class="tblock clip" data-start="6.1" data-duration="5.8" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="admin-t2-k"><span class="w">The</span> <span class="w">Admin</span></div><h2 class="title" id="admin-t2-h" style=""><span class="w">Adds</span> <span class="w">a</span> <span class="w">new</span> <span class="w">teacher</span> <span class="w">in</span> <span class="w">one</span> <span class="w acc">form</span></h2></div>
+    <div id="admin-t3" class="tblock clip" data-start="12.1" data-duration="7.4" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="admin-t3-k"><span class="w">The</span> <span class="w">Admin</span></div><h2 class="title" id="admin-t3-h" style=""><span class="w">Changes</span> <span class="w">anyone’s</span> <span class="w acc">role</span> <span class="w">—</span> <span class="w">and</span> <span class="w">only</span> <span class="w">the</span> <span class="w">Admin</span> <span class="w">can</span></h2></div>
+    <div id="admin-cur1" class="cursor clip" data-start="13.6" data-duration="1.9" data-track-index="4" data-layout-allow-overflow><div class="cur-in" id="admin-cur1-in"><svg viewBox="0 0 34 40" width="34" height="40"><path d="M3 2 L3 31 L10.5 24 L16 37 L21.5 34.6 L16 22 L26 22 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg></div></div>
+    <div id="admin-co1" class="callout clip" data-start="15.6" data-duration="3.7" data-track-index="5" data-layout-allow-overflow data-layout-allow-occlusion><svg><line id="admin-co1-ln" x1="1444.9" y1="580.5" x2="1414.9" y2="710.5" stroke="#14B8A6" stroke-width="2.5" stroke-dasharray="133" stroke-dashoffset="133"/><circle id="admin-co1-dot" cx="1444.9" cy="580.5" r="7" fill="#14B8A6"/></svg><div class="label" id="admin-co1-lb" style="right:511.0999999999999px;top:686.5px">Sadia: Instructor → Content Manager</div></div>
+    <div id="admin-flood" style="position:absolute;inset:0;background:#030A09;opacity:0;z-index:40"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#admin-shot1-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 0);
+    tl.fromTo('#admin-shot1-img', { x: 0, y: 0, scale: 0.5093 }, { x: -82.5, y: 0, scale: 0.5856, duration: 2.2, ease: 'power2.inOut', immediateRender: false }, 1.2);
+    tl.fromTo('#admin-shot1-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 0);
+    tl.to('#admin-shot1-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 5.81);
+    tl.set('#admin-shot2-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 6);
+    tl.fromTo('#admin-shot2-img', { x: 0, y: 0, scale: 0.5093 }, { x: -110, y: -96, scale: 0.6111, duration: 2, ease: 'power2.inOut', immediateRender: false }, 6.6);
+    tl.fromTo('#admin-shot2-img', { x: -110, y: -96, scale: 0.6111 }, { x: 0, y: -269.1, scale: 0.713, duration: 2.6, ease: 'power2.inOut', immediateRender: false }, 9);
+    tl.fromTo('#admin-shot2-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 6);
+    tl.to('#admin-shot2-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 11.81);
+    tl.set('#admin-shot3-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 12);
+    tl.fromTo('#admin-shot3-img', { x: 0, y: 0, scale: 0.5093 }, { x: -244.4, y: -119.4, scale: 0.662, duration: 1.2, ease: 'power2.inOut', immediateRender: false }, 12.3);
+    tl.fromTo('#admin-shot3-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 12);
+    tl.set('#admin-shot4-img', { x: -244.4, y: -119.4, scale: 0.662, transformOrigin: '0 0' }, 15.2);
+    tl.to('#admin-win', { y: 140, opacity: 0, filter: 'blur(10px)', duration: 0.4, ease: 'power3.in' }, 19.55);
+    tl.set('#admin-t1 .w', { opacity: 0 }, 0.2);
+    tl.fromTo('#admin-t1 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 0.22);
+    tl.to('#admin-t1 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 5.64);
+    tl.set('#admin-t2 .w', { opacity: 0 }, 6.1);
+    tl.fromTo('#admin-t2 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 6.12);
+    tl.to('#admin-t2 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 11.64);
+    tl.set('#admin-t3 .w', { opacity: 0 }, 12.1);
+    tl.fromTo('#admin-t3 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 12.12);
+    tl.to('#admin-t3 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 19.24);
+    tl.set('#admin-cur1-in', { x: 1607.6, y: 761.3, opacity: 0 }, 13.6);
+    tl.to('#admin-cur1-in', { opacity: 1, duration: 0.15 }, 13.6);
+    tl.to('#admin-cur1-in', { x: 1344.6, y: 559.3, duration: 0.7, ease: 'power3.inOut' }, 14.15);
+    tl.to('#admin-cur1-in', { scale: 0.86, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '3px 2px' }, 14.9);
+    tl.to('#admin-cur1-in', { opacity: 0, duration: 0.15 }, 15.33);
+    tl.set('#admin-co1-dot', { scale: 0, transformOrigin: '50% 50%' }, 15.6);
+    tl.set('#admin-co1-lb', { opacity: 0 }, 15.6);
+    tl.fromTo('#admin-co1-dot', { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.25, ease: 'expo.out', immediateRender: false }, 15.61);
+    tl.fromTo('#admin-co1-ln', { attr: { 'stroke-dashoffset': 133 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 0.3, ease: 'power2.out', immediateRender: false }, 15.68);
+    tl.fromTo('#admin-co1-lb', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power2.out', immediateRender: false }, 15.9);
+    tl.to('#admin-co1', { opacity: 0, duration: 0.15, ease: 'power3.in' }, 19.13);
+    tl.to('#admin-flood', { opacity: 1, duration: 0.4, ease: 'power2.inOut' }, 19.6);
+    tl.set({}, {}, 20);
+    window.__timelines["admin"] = tl;
+  </script>
+</template>

@@ -1,0 +1,66 @@
+<template>
+  <style>
+
+@font-face { font-family: 'Space Grotesk'; src: url('assets/fonts/space-grotesk-latin.woff2') format('woff2'); font-weight: 300 700; font-display: block; }
+#root { position: absolute; inset: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+.ground { position: absolute; inset: 0; }
+.win { position: absolute; background: #FFFFFF; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 60px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06); }
+.bar { position: absolute; left: 0; top: 0; right: 0; height: 44px; background: #F1F5F9;
+  border-bottom: 1px solid #E2E8F0; }
+.dot { position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #CBD5E1; }
+.url { position: absolute; left: 96px; top: 8px; height: 28px; line-height: 28px; padding: 0 14px;
+  background: #FFFFFF; border-radius: 8px; font: 500 17px 'Inter', sans-serif; color: #64748B; white-space: nowrap; }
+.vp { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; overflow: hidden; background: #F8FAFB; }
+.shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.shot img { position: absolute; left: 0; top: 0; width: 2160px; height: 1350px; }
+.tblock { position: absolute; }
+.kicker { font: 400 30px 'Inter', sans-serif; color: #475569; margin-bottom: 14px; }
+.title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.08;
+  letter-spacing: -0.015em; color: #0F172A; }
+.title .w, .kicker .w { display: inline-block; }
+.title .acc { color: #0D9488; }
+.cursor { position: absolute; left: 0; top: 0; width: 1px; height: 1px; z-index: 30; }
+.cur-in { position: absolute; left: 0; top: 0; width: 34px; height: 40px; }
+.callout { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 25; pointer-events: none; }
+.callout svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.label { position: absolute; background: #0F172A; color: #FFFFFF; font: 700 24px 'Inter', sans-serif;
+  padding: 10px 18px; border-radius: 8px; white-space: nowrap; font-size: 28px; }
+.cast { font: 400 32px 'Inter', sans-serif; color: #0F172A; padding: 14px 0; border-bottom: 1px solid #E2E8F0; }
+.cast b { font-weight: 700; } .cast span { display: block; font: 700 28px 'Inter', sans-serif; color: #0D9488; margin-top: 4px; }
+  </style>
+  <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
+    <div class="ground" id="intro-ground" style="background:#F8FAFB"></div>
+    <div class="win" id="intro-win" data-layout-allow-overflow style="left:740px;top:174px;width:1100px;height:732px">
+    <div class="bar"><i class="dot" style="left:18px"></i><i class="dot" style="left:38px"></i><i class="dot" style="left:58px"></i>
+    <span id="intro-url1" class="url clip" data-layout-ignore data-start="0" data-duration="12" data-track-index="3">localhost:3000/courses</span>
+    </div><div class="vp">
+    <div id="intro-shot1" class="shot clip" data-start="0" data-duration="12" data-track-index="1"><img id="intro-shot1-img" src="assets/screens/s01-catalogue.png" alt=""></div>
+    </div></div>
+    <div id="intro-t1" class="tblock clip" data-start="0" data-duration="5.3" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="intro-t1-k"><span class="w">This</span> <span class="w">is</span> <span class="w">Ayesha,</span> <span class="w">a</span> <span class="w">student</span></div><h2 class="title" id="intro-t1-h" style=""><span class="w">Ayesha</span> <span class="w">wants</span> <span class="w">to</span> <span class="w">learn</span> <span class="w acc">JavaScript</span></h2></div>
+    <div id="intro-t2" class="tblock clip" data-start="5.6" data-duration="6.1" data-track-index="2" style="left:120px;top:220px;width:560px"><h2 class="title" id="intro-t2-h" style=""><span class="w">Four</span> <span class="w">people</span> <span class="w">get</span> <span class="w">her</span> <span class="w acc">there</span></h2></div>
+    <div id="intro-cast" class="clip" data-start="6.3" data-duration="5.4" data-track-index="6" style="position:absolute;left:120px;top:420px;width:580px">
+      <div class="cast" id="intro-c1"><b>Rafid</b> builds the course<span>Instructor</span></div>
+      <div class="cast" id="intro-c2"><b>Ayesha</b> learns it<span>Student</span></div>
+      <div class="cast" id="intro-c3"><b>Nusrat</b> writes about it<span>Content Manager</span></div>
+      <div class="cast" id="intro-c4"><b>The Admin</b> runs the platform<span>Admin</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#intro-shot1-img', { x: 0, y: 0, scale: 0.662, transformOrigin: '0 0' }, 0);
+    tl.fromTo('#intro-shot1-img', { x: 0, y: 0, scale: 0.662 }, { x: 0, y: -205.8, scale: 0.662, duration: 4.6, ease: 'power2.inOut', immediateRender: false }, 0.4);
+    tl.fromTo('#intro-shot1-img', { x: 0, y: -205.8, scale: 0.662 }, { x: 0, y: 0, scale: 0.5093, duration: 1.4, ease: 'power2.inOut', immediateRender: false }, 5.4);
+    tl.fromTo('#intro-shot1-img', { x: 0, y: 0, scale: 0.5093 }, { x: -198, y: 0, scale: 0.6009, duration: 3.4, ease: 'power2.inOut', immediateRender: false }, 8);
+    tl.to('#intro-win', { x: -220, opacity: 0, filter: 'blur(12px)', duration: 0.3, ease: 'power3.in' }, 11.68);
+    tl.to('#intro-t1 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 5.04);
+    tl.set('#intro-t2 .w', { opacity: 0 }, 5.6);
+    tl.fromTo('#intro-t2 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 5.62);
+    tl.to('#intro-t2 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 11.44);
+    tl.fromTo('#intro-cast .cast', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, stagger: 0.45, ease: 'power2.out', immediateRender: false }, 6.32);
+    tl.set('#intro-cast .cast', { opacity: 0 }, 6.3);
+    tl.to('#intro-cast .cast', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.03, ease: 'power3.in' }, 11.4);
+    tl.set({}, {}, 12);
+    window.__timelines["intro"] = tl;
+  </script>
+</template>

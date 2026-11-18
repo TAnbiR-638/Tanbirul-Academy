@@ -1,0 +1,128 @@
+make the project full online academy based project.
+
+Admin/teacher can make courses, take exam, mcq/ written, add student etc.
+
+Admin can add teacher. Student can login/signup through student account.
+
+now build an LMS (Learning Management System). 
+
+
+🧱 Tech Stack (mandatory — no deviations)
+Layer Technology Hosting
+Frontend Next.js Vercel
+Backend / CMS Strapi Railway
+You'll work on exactly this stack on the job — that's why it's fixed. Using any
+other framework or hosting means your submission is void.
+👥 User Roles
+There are four roles, each with different permissions:
+- Admin — full control of the platform. Manages users and assigns/changes their
+roles. Can do everything.
+- Content Manager — creates and manages courses and lessons (the content
+library). Does not manage users.
+- Instructor — manages the lessons and quizzes of their own courses, and can see
+the progress of students enrolled in them.
+- Student — enrolls in courses, views lessons, takes quizzes, and tracks their own
+progress.
+Access must differ strictly by role. A logged-in user must only be able to do what their role
+allows — nothing more.
+Permission Matrix
+Action Admin Content
+Manager
+Instructor Student
+Manage users &
+assign roles
+✅ ❌ ❌ ❌
+Create / edit /
+delete any
+course
+✅ ✅ Own only ❌
+Add / edit /
+delete lessons
+✅ ✅ Own courses ❌
+Create quizzes ✅ ✅ Own courses ❌
+View student
+progress
+✅ ✅ Own courses Own only
+Write / manage
+blog posts
+✅ ✅ ❌ ❌
+Enroll in a
+course
+❌ ❌ ❌ ✅
+Take quizzes ❌ ❌ ❌ ✅
+Getting this 4-role access control right — cleanly, without leaks — is itself part of
+what we're evaluating.
+✅ Core Features (these must be present)
+1. Authentication + Role-based access
+- Sign up / Login, with a role for each user (admin / content manager /
+instructor / student).
+- Role-based protected routes — a logged-out user or a user without the right
+role must not be able to access a restricted page or perform a restricted
+action. Enforce this on the backend, not just by hiding buttons.
+2. Course Management (Admin / Content Manager / Instructor)
+- Courses can be created / edited / deleted per the permission matrix above
+(Content Manager across the platform, Instructor for their own).
+- Under each course, multiple lessons can be added / edited / deleted (title +
+content; content can be text or a video URL).
+3. Course Enrollment (Student)
+- Student can browse available courses and enroll.
+- Enrolled courses show up separately under "My Courses".
+4. Lesson Viewing (Student)
+- Student can view the lessons of enrolled courses in sequence.
+🌟 Differentiator Features (this is where you stand out)
+Most candidates can deliver the core features. The real differentiation happens on these
+features — do them well, with edge cases handled, and you'll be ahead.
+1. Progress Tracking
+- When a student finishes a lesson, they can mark it "complete".
+- For each course, show the student's progress percentage (e.g. 3 of 5
+lessons done = 60%).
+- This progress must be accurate per student, per course — and must persist
+across refreshes.
+2. Quiz with Auto-Grading
+- An instructor / content manager can add an MCQ quiz to a course (question +
+options + correct answer).
+- Student takes the quiz and gets an automatic score immediately on submit.
+- The student's quiz result is stored and viewable later.
+3. Admin Panel
+- A dedicated admin dashboard, accessible only to the admin role.
+- Admin can see all users and manage their roles (promote / change / remove
+a user's role).
+- Admin can view and manage all courses, lessons, and blog posts across the
+platform.
+- Show some basic platform stats (e.g. total users per role, total courses, total
+enrollments).
+4. Blog — Writing & Control
+- Content Manager (and Admin) can write, edit, publish, and delete blog
+posts (title + body; a cover image URL is fine).
+- Draft vs Published state — only published posts are visible to students /
+public; drafts are not.
+- Anyone can read the published blog list and open a single post.
+- Admin has full control over every blog post (including others'); Content
+Manager manages the posts they can create per the matrix.
+🎥 Video Walkthrough (mandatory — 10 minutes)
+You must record a video of up to 10 minutes where you explain the project yourself. This is
+what we'll review most closely — being able to explain your own code is the core test of this
+round.
+The video must cover each of the following:
+Live demo — walk through the full flow on the deployed app across the roles:
+student (enroll → lesson → progress → quiz), instructor / content manager (create
+course → lesson → quiz → blog post), and admin (admin panel → manage a user's
+role).
+Data flow — pick one feature and show how data moves from the frontend to the
+Strapi backend and back.
+Role-based access — briefly show how you enforce permissions on the backend
+(not just by hiding UI).
+Progress tracking logic — how you implemented it, where and how the data is
+stored, explained line by line.
+Quiz auto-grading logic — how the score is computed, shown in code.
+Admin panel + blog — show the admin managing roles, and the blog draft →
+publish flow.
+
+
+
+Design user friendly and so nicely frontend design.
+do not commit text: Co authorized by claude-ai strictly and do not show any contribution on claude code.
+make the whole project currect and workable first for local setup, i will deploy later.
+add docker for database and others services in local, that can useful while deplooying.
+
+make 3 mins video about throughout the project summary.

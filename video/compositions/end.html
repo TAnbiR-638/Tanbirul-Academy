@@ -1,0 +1,55 @@
+<template>
+  <style>
+
+@font-face { font-family: 'Space Grotesk'; src: url('assets/fonts/space-grotesk-latin.woff2') format('woff2'); font-weight: 300 700; font-display: block; }
+#root { position: absolute; inset: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+.ground { position: absolute; inset: 0; }
+.win { position: absolute; background: #FFFFFF; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 60px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06); }
+.bar { position: absolute; left: 0; top: 0; right: 0; height: 44px; background: #F1F5F9;
+  border-bottom: 1px solid #E2E8F0; }
+.dot { position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #CBD5E1; }
+.url { position: absolute; left: 96px; top: 8px; height: 28px; line-height: 28px; padding: 0 14px;
+  background: #FFFFFF; border-radius: 8px; font: 500 17px 'Inter', sans-serif; color: #64748B; white-space: nowrap; }
+.vp { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; overflow: hidden; background: #F8FAFB; }
+.shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.shot img { position: absolute; left: 0; top: 0; width: 2160px; height: 1350px; }
+.tblock { position: absolute; }
+.kicker { font: 400 30px 'Inter', sans-serif; color: #475569; margin-bottom: 14px; }
+.title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.08;
+  letter-spacing: -0.015em; color: #0F172A; }
+.title .w, .kicker .w { display: inline-block; }
+.title .acc { color: #0D9488; }
+.cursor { position: absolute; left: 0; top: 0; width: 1px; height: 1px; z-index: 30; }
+.cur-in { position: absolute; left: 0; top: 0; width: 34px; height: 40px; }
+.callout { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 25; pointer-events: none; }
+.callout svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.label { position: absolute; background: #0F172A; color: #FFFFFF; font: 700 24px 'Inter', sans-serif;
+  padding: 10px 18px; border-radius: 8px; white-space: nowrap; font-size: 28px; }
+.mark-ta { position: absolute; left: 900px; top: 300px; width: 120px; height: 120px; border-radius: 30px; background: linear-gradient(135deg, #14B8A6 0%, #0D9488 100%); color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 54px; line-height: 120px; text-align: center; }
+.name { position: absolute; left: 0; top: 460px; width: 1920px; text-align: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 96px; letter-spacing: -0.02em; color: #0F172A; }
+.name .l { display: inline-block; } .name .t { color: #0D9488; }
+.line { position: absolute; left: 0; top: 610px; width: 1920px; text-align: center; font: 400 38px 'Inter', sans-serif; color: #0F172A; }
+.line .w { display: inline-block; }
+.sub { position: absolute; left: 0; top: 690px; width: 1920px; text-align: center; font: 400 28px 'Inter', sans-serif; color: #475569; }
+  </style>
+  <div id="root" data-composition-id="end" data-width="1920" data-height="1080">
+    <div class="ground" id="end-ground" style="background:#F8FAFB"></div>
+    <div id="end-card" class="clip" data-start="0" data-duration="5" data-track-index="6" style="position:absolute;inset:0">
+      <div class="mark-ta" id="end-mark">TA</div>
+      <div class="name" id="end-name"><span class="l">T</span><span class="l">a</span><span class="l">n</span><span class="l">b</span><span class="l">i</span><span class="l">r</span><span class="l">u</span><span class="l">l</span>&nbsp;<span class="l t">A</span><span class="l t">c</span><span class="l t">a</span><span class="l t">d</span><span class="l t">e</span><span class="l t">m</span><span class="l t">y</span></div>
+      <div class="line" id="end-line"><span class="w">Four</span> <span class="w">roles.</span> <span class="w">One</span> <span class="w">course.</span> <span class="w">Every</span> <span class="w">rule</span> <span class="w">on</span> <span class="w">the</span> <span class="w">server.</span></div>
+      <div class="sub" id="end-sub">Next.js · Strapi · PostgreSQL · Docker</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo('#end-mark', { opacity: 0, scale: 0.6, filter: 'blur(10px)', transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.6, ease: 'expo.out', immediateRender: false }, 0.15);
+    tl.set('#end-mark, #end-name .l, #end-line .w, #end-sub', { opacity: 0 }, 0);
+    tl.fromTo('#end-name .l', { opacity: 0.0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, stagger: 0.05, ease: 'power2.out', immediateRender: false }, 0.6);
+    tl.fromTo('#end-line .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.08, ease: 'power2.out', immediateRender: false }, 1.6);
+    tl.fromTo('#end-sub', { opacity: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, 2.5);
+    tl.set({}, {}, 5);
+    window.__timelines["end"] = tl;
+  </script>
+</template>

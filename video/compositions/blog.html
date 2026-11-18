@@ -1,0 +1,103 @@
+<template>
+  <style>
+
+@font-face { font-family: 'Space Grotesk'; src: url('assets/fonts/space-grotesk-latin.woff2') format('woff2'); font-weight: 300 700; font-display: block; }
+#root { position: absolute; inset: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+.ground { position: absolute; inset: 0; }
+.win { position: absolute; background: #FFFFFF; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 60px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06); }
+.bar { position: absolute; left: 0; top: 0; right: 0; height: 44px; background: #F1F5F9;
+  border-bottom: 1px solid #E2E8F0; }
+.dot { position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #CBD5E1; }
+.url { position: absolute; left: 96px; top: 8px; height: 28px; line-height: 28px; padding: 0 14px;
+  background: #FFFFFF; border-radius: 8px; font: 500 17px 'Inter', sans-serif; color: #64748B; white-space: nowrap; }
+.vp { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; overflow: hidden; background: #F8FAFB; }
+.shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.shot img { position: absolute; left: 0; top: 0; width: 2160px; height: 1350px; }
+.tblock { position: absolute; }
+.kicker { font: 400 30px 'Inter', sans-serif; color: #475569; margin-bottom: 14px; }
+.title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.08;
+  letter-spacing: -0.015em; color: #0F172A; }
+.title .w, .kicker .w { display: inline-block; }
+.title .acc { color: #0D9488; }
+.cursor { position: absolute; left: 0; top: 0; width: 1px; height: 1px; z-index: 30; }
+.cur-in { position: absolute; left: 0; top: 0; width: 34px; height: 40px; }
+.callout { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 25; pointer-events: none; }
+.callout svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.label { position: absolute; background: #0F172A; color: #FFFFFF; font: 700 24px 'Inter', sans-serif;
+  padding: 10px 18px; border-radius: 8px; white-space: nowrap; font-size: 28px; }
+
+  </style>
+  <div id="root" data-composition-id="blog" data-width="1920" data-height="1080">
+    <div class="ground" id="blog-ground" style="background:#F8FAFB"></div>
+    <div class="win" id="blog-win" data-layout-allow-overflow style="left:740px;top:174px;width:1100px;height:732px">
+    <div class="bar"><i class="dot" style="left:18px"></i><i class="dot" style="left:38px"></i><i class="dot" style="left:58px"></i>
+    <span id="blog-url1" class="url clip" data-layout-ignore data-start="0" data-duration="5" data-track-index="3">localhost:3000/manage/blog/new</span>
+    <span id="blog-url2" class="url clip" data-layout-ignore data-start="5" data-duration="4.8" data-track-index="3">localhost:3000/manage/blog</span>
+    <span id="blog-url3" class="url clip" data-layout-ignore data-start="9.8" data-duration="4.2" data-track-index="3">localhost:3000/blog  (signed out)</span>
+    <span id="blog-url4" class="url clip" data-layout-ignore data-start="14" data-duration="2.4" data-track-index="3">localhost:3000/manage/blog</span>
+    <span id="blog-url5" class="url clip" data-layout-ignore data-start="16.4" data-duration="3.6" data-track-index="3">localhost:3000/blog  (signed out)</span>
+    </div><div class="vp">
+    <div id="blog-shot1" class="shot clip" data-start="0" data-duration="5" data-track-index="1"><img id="blog-shot1-img" src="assets/screens/s29-blog-new.png" alt=""></div>
+    <div id="blog-shot2" class="shot clip" data-start="5" data-duration="4.8" data-track-index="1"><img id="blog-shot2-img" src="assets/screens/s31-blog-list-draft.png" alt=""></div>
+    <div id="blog-shot3" class="shot clip" data-start="9.8" data-duration="4.2" data-track-index="1"><img id="blog-shot3-img" src="assets/screens/s32-public-blog-before.png" alt=""></div>
+    <div id="blog-shot4" class="shot clip" data-start="14" data-duration="2.4" data-track-index="1"><img id="blog-shot4-img" src="assets/screens/s31-blog-list-draft.png" alt=""></div>
+    <div id="blog-shot5" class="shot clip" data-start="16.4" data-duration="3.6" data-track-index="1"><img id="blog-shot5-img" src="assets/screens/s34-public-blog-after.png" alt=""></div>
+    </div></div>
+    <div id="blog-t1" class="tblock clip" data-start="0.2" data-duration="4.7" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="blog-t1-k"><span class="w">Nusrat,</span> <span class="w">content</span> <span class="w">manager</span></div><h2 class="title" id="blog-t1-h" style=""><span class="w">Nusrat</span> <span class="w">writes</span> <span class="w">a</span> <span class="w">blog</span> <span class="w acc">post</span></h2></div>
+    <div id="blog-t2" class="tblock clip" data-start="5.1" data-duration="4.6" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="blog-t2-k"><span class="w">Nusrat,</span> <span class="w">content</span> <span class="w">manager</span></div><h2 class="title" id="blog-t2-h" style=""><span class="w">She</span> <span class="w">saves</span> <span class="w">it</span> <span class="w">as</span> <span class="w">a</span> <span class="w acc">draft…</span></h2></div>
+    <div id="blog-t3" class="tblock clip" data-start="9.9" data-duration="4" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="blog-t3-k"><span class="w">The</span> <span class="w">public</span> <span class="w">blog</span></div><h2 class="title" id="blog-t3-h" style=""><span class="w">…so</span> <span class="w">nobody</span> <span class="w">else</span> <span class="w">can</span> <span class="w acc">see</span> <span class="w">it</span></h2></div>
+    <div id="blog-t4" class="tblock clip" data-start="14.1" data-duration="2.2" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="blog-t4-k"><span class="w">Nusrat,</span> <span class="w">content</span> <span class="w">manager</span></div><h2 class="title" id="blog-t4-h" style=""><span class="w">One</span> <span class="w">click:</span> <span class="w acc">Publish</span></h2></div>
+    <div id="blog-t5" class="tblock clip" data-start="16.5" data-duration="3.3" data-track-index="2" style="left:120px;top:300px;width:560px"><div class="kicker" id="blog-t5-k"><span class="w">The</span> <span class="w">public</span> <span class="w">blog</span></div><h2 class="title" id="blog-t5-h" style=""><span class="w">Now</span> <span class="w acc">anyone</span> <span class="w">can</span> <span class="w">read</span> <span class="w">it</span></h2></div>
+    <div id="blog-cur1" class="cursor clip" data-start="14.2" data-duration="1.9" data-track-index="4" data-layout-allow-overflow><div class="cur-in" id="blog-cur1-in"><svg viewBox="0 0 34 40" width="34" height="40"><path d="M3 2 L3 31 L10.5 24 L16 37 L21.5 34.6 L16 22 L26 22 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg></div></div>
+    <div id="blog-co1" class="callout clip" data-start="6" data-duration="3.6" data-track-index="5" data-layout-allow-overflow data-layout-allow-occlusion><svg><line id="blog-co1-ln" x1="1206.3" y1="652.4" x2="1166.3" y2="772.4" stroke="#14B8A6" stroke-width="2.5" stroke-dasharray="126" stroke-dashoffset="126"/><circle id="blog-co1-dot" cx="1206.3" cy="652.4" r="7" fill="#14B8A6"/></svg><div class="label" id="blog-co1-lb" style="right:759.7px;top:748.4px">Draft — hidden by the API, not the UI</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#blog-shot1-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 0);
+    tl.fromTo('#blog-shot1-img', { x: 0, y: 0, scale: 0.5093 }, { x: 0, y: -22.7, scale: 0.6111, duration: 2.4, ease: 'power2.inOut', immediateRender: false }, 0.8);
+    tl.to('#blog-shot1-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 4.81);
+    tl.set('#blog-shot2-img', { x: -110, y: -22.7, scale: 0.6111, transformOrigin: '0 0' }, 5);
+    tl.fromTo('#blog-shot2-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 5);
+    tl.to('#blog-shot2-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 9.61);
+    tl.set('#blog-shot3-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 9.8);
+    tl.fromTo('#blog-shot3-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 9.8);
+    tl.to('#blog-shot3-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 13.81);
+    tl.set('#blog-shot4-img', { x: -330, y: -79.7, scale: 0.662, transformOrigin: '0 0' }, 14);
+    tl.fromTo('#blog-shot4-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 14);
+    tl.to('#blog-shot4-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 16.21);
+    tl.set('#blog-shot5-img', { x: 0, y: 0, scale: 0.5093, transformOrigin: '0 0' }, 16.4);
+    tl.fromTo('#blog-shot5-img', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out', immediateRender: false }, 16.4);
+    tl.to('#blog-shot5-img', { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 19.81);
+    tl.set('#blog-win', { x: 220, opacity: 0 }, 0);
+    tl.fromTo('#blog-win', { x: 220, opacity: 0, filter: 'blur(12px)' }, { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.45, ease: 'expo.out', immediateRender: false }, 0.001);
+    tl.set('#blog-t1 .w', { opacity: 0 }, 0.2);
+    tl.fromTo('#blog-t1 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 0.22);
+    tl.to('#blog-t1 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 4.64);
+    tl.set('#blog-t2 .w', { opacity: 0 }, 5.1);
+    tl.fromTo('#blog-t2 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 5.12);
+    tl.to('#blog-t2 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 9.44);
+    tl.set('#blog-t3 .w', { opacity: 0 }, 9.9);
+    tl.fromTo('#blog-t3 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 9.92);
+    tl.to('#blog-t3 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 13.64);
+    tl.set('#blog-t4 .w', { opacity: 0 }, 14.1);
+    tl.fromTo('#blog-t4 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 14.12);
+    tl.to('#blog-t4 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 16.04);
+    tl.set('#blog-t5 .w', { opacity: 0 }, 16.5);
+    tl.fromTo('#blog-t5 .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.07, ease: 'power2.out', immediateRender: false }, 16.52);
+    tl.to('#blog-t5 .w', { opacity: 0, filter: 'blur(6px)', duration: 0.16, stagger: 0.02, ease: 'power3.in' }, 19.54);
+    tl.set('#blog-cur1-in', { x: 1878.8, y: 832.2, opacity: 0 }, 14.2);
+    tl.to('#blog-cur1-in', { opacity: 1, duration: 0.15 }, 14.2);
+    tl.to('#blog-cur1-in', { x: 1615.8, y: 630.2, duration: 0.7, ease: 'power3.inOut' }, 14.75);
+    tl.to('#blog-cur1-in', { scale: 0.86, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '3px 2px' }, 15.5);
+    tl.to('#blog-cur1-in', { opacity: 0, duration: 0.15 }, 15.93);
+    tl.set('#blog-co1-dot', { scale: 0, transformOrigin: '50% 50%' }, 6);
+    tl.set('#blog-co1-lb', { opacity: 0 }, 6);
+    tl.fromTo('#blog-co1-dot', { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.25, ease: 'expo.out', immediateRender: false }, 6.01);
+    tl.fromTo('#blog-co1-ln', { attr: { 'stroke-dashoffset': 126 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 0.3, ease: 'power2.out', immediateRender: false }, 6.08);
+    tl.fromTo('#blog-co1-lb', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power2.out', immediateRender: false }, 6.3);
+    tl.to('#blog-co1', { opacity: 0, duration: 0.15, ease: 'power3.in' }, 9.43);
+    tl.set({}, {}, 20);
+    window.__timelines["blog"] = tl;
+  </script>
+</template>
