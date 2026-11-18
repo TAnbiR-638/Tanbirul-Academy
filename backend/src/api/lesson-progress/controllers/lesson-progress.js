@@ -10,23 +10,36 @@ const LESSON_UID = 'api::lesson.lesson';
 /**
  * Loads the lesson, checks the student is enrolled in its course, and hands
  * back both. Every action here needs exactly this, so it lives in one helper.
+ *
+ * On failure it writes the error response itself and returns { denied: true }.
+ * (Strapi's ctx.badRequest / notFound / forbidden set the response but return
+ * undefined, so their return value cannot be used as the failure signal.)
  */
 const loadLessonForStudent = async (strapi, ctx) => {
   const lessonId = ctx.request.body?.lessonId;
-  if (!lessonId) return { error: ctx.badRequest('lessonId is required') };
+  if (!lessonId) {
+    ctx.badRequest('lessonId is required');
+    return { denied: true };
+  }
 
   const lesson = await strapi.documents(LESSON_UID).findOne({
     documentId: lessonId,
     populate: { course: { populate: POPULATE.COURSE_DETAIL } },
   });
 
-  if (!lesson || !lesson.course) return { error: ctx.notFound('Lesson not found') };
+  if (!lesson || !lesson.course) {
+    ctx.notFound('Lesson not found');
+    return { denied: true };
+  }
 
   const enrolled = await strapi
     .service('api::enrollment.enrollment')
     .isEnrolled(ctx.state.user.id, lesson.course.documentId);
 
-  if (!enrolled) return { error: ctx.forbidden('Enroll in this course first') };
+  if (!enrolled) {
+    ctx.forbidden('Enroll in this course first');
+    return { denied: true };
+  }
 
   return { lesson, course: lesson.course };
 };
@@ -41,8 +54,8 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
    * makes the percentage trustworthy.
    */
   async complete(ctx) {
-    const { lesson, course, error } = await loadLessonForStudent(strapi, ctx);
-    if (error) return error;
+    const { lesson, course, denied } = await loadLessonForStudent(strapi, ctx);
+    if (denied) return;
 
     const user = ctx.state.user;
 
@@ -70,8 +83,8 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
 
   /** POST /lesson-progresses/uncomplete  { lessonId } - undo a completion. */
   async uncomplete(ctx) {
-    const { lesson, course, error } = await loadLessonForStudent(strapi, ctx);
-    if (error) return error;
+    const { lesson, course, denied } = await loadLessonForStudent(strapi, ctx);
+    if (denied) return;
 
     const user = ctx.state.user;
 

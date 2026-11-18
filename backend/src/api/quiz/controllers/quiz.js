@@ -43,16 +43,19 @@ const parseQuestions = (raw) => {
       continue;
     }
 
-    const options = (Array.isArray(question.options) ? question.options : [])
-      .map(trimmed)
-      .filter(Boolean);
+    const rawOptions = (Array.isArray(question.options) ? question.options : []).map(trimmed);
+    const options = rawOptions.filter(Boolean);
 
     if (options.length < 2) return { error: `${label}: give at least two options` };
 
-    const correctIndex = Number(question.correctIndex);
-    if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) {
+    // correctIndex points into the options as sent. Blank options are dropped,
+    // so translate it to the index of the same option in the cleaned list -
+    // otherwise the answer key would silently shift onto a different option.
+    const sentIndex = Number(question.correctIndex);
+    if (!Number.isInteger(sentIndex) || sentIndex < 0 || sentIndex >= rawOptions.length || !rawOptions[sentIndex]) {
       return { error: `${label}: mark which option is the correct answer` };
     }
+    const correctIndex = rawOptions.slice(0, sentIndex).filter(Boolean).length;
 
     questions.push({ type, prompt, options, correctIndex, modelAnswer: null });
   }
