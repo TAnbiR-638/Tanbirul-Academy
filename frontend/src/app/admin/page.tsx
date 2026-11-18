@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { getAdminStats } from '@/lib/data';
 import { requireRole } from '@/lib/session';
 import { ROLES } from '@/lib/roles';
-import { AdminNav } from '@/components/admin-nav';
 import { LinkButton, PageHeader, SectionTitle, StatCard } from '@/components/ui';
 
 export const metadata: Metadata = { title: 'Admin panel' };
@@ -18,7 +17,6 @@ export default async function AdminOverviewPage() {
 
   return (
     <div>
-      <AdminNav />
 
       <PageHeader
         title="Admin Panel"

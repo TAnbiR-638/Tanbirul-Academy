@@ -7,7 +7,6 @@ import { formatDate } from '@/lib/format';
 import { deleteUserAction } from '@/actions/admin';
 import { ActionForm } from '@/components/action-form';
 import { RoleSelect } from '@/components/role-select';
-import { AdminNav } from '@/components/admin-nav';
 import { CreateUserForm } from '@/components/create-user-form';
 import { Badge, Button, EmptyState, PageHeader } from '@/components/ui';
 
@@ -27,7 +26,6 @@ export default async function AdminUsersPage({
 
   return (
     <div>
-      <AdminNav />
 
       <PageHeader
         title="Users & Roles"

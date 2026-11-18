@@ -44,7 +44,10 @@ export function RoleSelect({
         Role
       </label>
 
+      {/* React 19 resets uncontrolled fields when a form action finishes; keying on
+          the saved role remounts the select so it shows the new role, not the old one. */}
       <select
+        key={currentRole ?? 'none'}
         id={`role-${userId}`}
         name="role"
         defaultValue={currentRole ?? ROLES.STUDENT}
