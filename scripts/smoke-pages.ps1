@@ -104,7 +104,8 @@ Page 'own course library'       '/manage'                           $instructor 
 Page 'new course form'          '/manage/courses/new'               $instructor 200 'New course'
 Page 'own course editor'        "/manage/courses/$($ownCourse.id)"  $instructor 200 'Course details'
 Page 'own course quiz editor'   "/manage/courses/$($ownCourse.id)/quiz" $instructor 200 'Pass mark'
-Page 'own students'             "/manage/courses/$($ownCourse.id)/students" $instructor 200 'Lessons completed'
+Page 'own students'             "/manage/courses/$($ownCourse.id)/students" $instructor 200 'Best quiz score'
+Page 'own course grading'       "/manage/courses/$($ownCourse.id)/grading" $instructor 200 'Mark written answers'
 Page 'blog editor refused'      '/manage/blog'                      $instructor 307
 Page 'admin panel refused'      '/admin'                            $instructor 307
 
@@ -116,7 +117,7 @@ Page 'admin panel refused'      '/admin'                            $manager 307
 
 '--- admin ---'
 Page 'admin overview'           '/admin'                            $admin 200 'Users by role'
-Page 'users and roles'          '/admin/users'                      $admin 200 'Promote a Content Manager'
+Page 'users and roles'          '/admin/users'                      $admin 200 'Add user'
 Page 'all courses'              '/manage'                           $admin 200 'Every course on the platform'
 Page 'all blog posts'           '/manage/blog'                      $admin 200 'Every post on the platform'
 Page 'edit a draft'             "/manage/blog/$($draftPost.id)"     $admin 200 'This is a draft'

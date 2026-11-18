@@ -52,6 +52,9 @@ Probe 'admin      GET /admin-panel/users' GET '/admin-panel/users'    $admin    
 Probe 'manager    GET /admin-panel/users' GET '/admin-panel/users'    $manager    403
 Probe 'instructor GET /admin-panel/users' GET '/admin-panel/users'    $instructor 403
 Probe 'student    GET /admin-panel/stats' GET '/admin-panel/stats'    $student    403
+Probe 'manager    POST /admin-panel/users' POST '/admin-panel/users'  $manager    403
+Probe 'student    POST /admin-panel/users' POST '/admin-panel/users'  $student    403
+Probe 'admin      POST /admin-panel/users' POST '/admin-panel/users'  $admin      400
 
 '--- staff course area ---'
 Probe 'admin      GET /courses/mine'      GET '/courses/mine'         $admin      200
@@ -73,3 +76,10 @@ Probe 'instructor GET /enrollments/me'    GET '/enrollments/me'       $instructo
 Probe 'student    GET /quiz-attempts/me'  GET '/quiz-attempts/me'     $student    200
 Probe 'admin      GET /quiz-attempts/me'  GET '/quiz-attempts/me'     $admin      403
 Probe 'admin      POST /enrollments'      POST '/enrollments'         $admin      403
+
+'--- grading written answers (staff only) ---'
+Probe 'student    PUT /quiz-attempts/x/grade' PUT '/quiz-attempts/x/grade' $student 403
+Probe 'instructor PUT /quiz-attempts/x/grade' PUT '/quiz-attempts/x/grade' $instructor 404
+
+'--- sign-up only through /account/register ---'
+Probe 'anonymous POST /auth/local/register' POST '/auth/local/register' $null 403

@@ -20,7 +20,8 @@ Exactly the two pieces the brief mandates, and nothing else.
 | --- | --- |
 | Frontend | **Next.js 15** (App Router, React 19, TypeScript), deployed on **Vercel** |
 | Backend / CMS | **Strapi 5** (JavaScript), deployed on **Railway** |
-| Database | SQLite locally, Postgres on Railway (both are Strapi's own database layer) |
+| Database | Postgres (Docker locally, Railway in production); SQLite as a zero-setup fallback |
+| Local services | Docker Compose: Postgres + Mailpit (catches password-reset emails) |
 | Styling | Tailwind CSS |
 
 No extra runtime dependencies: the frontend ships `next`, `react` and `react-dom` only,
@@ -64,13 +65,33 @@ frontend/                Next.js application
     middleware.ts        Cheap signed-in/out redirect (not the security boundary)
 
 scripts/                 PowerShell smoke tests (see "Verifying it works")
+docker-compose.yml       Local Postgres + Mailpit; full stack with --profile app
+backend/Dockerfile       Strapi image (used by compose and by Railway)
+frontend/Dockerfile      Next.js standalone image (compose only; Vercel builds its own)
 ```
 
 ---
 
 ## Running it locally
 
-Requires Node.js 18-22 (Strapi 5's supported range) and npm.
+Requires Node.js 18-22 (Strapi 5's supported range), npm, and Docker Desktop.
+
+### 0. Services (Docker) - Postgres + Mailpit
+
+```bash
+docker compose up -d
+```
+
+| Service | Address | Notes |
+| --- | --- | --- |
+| Postgres 16 | `localhost:5433` | db `tanbirul_academy`, user/password `strapi` / `strapi`. Port 5433 so it never collides with a Postgres you already run. |
+| Mailpit | http://localhost:8025 | Inbox for every email the backend sends (password resets). SMTP on `localhost:1025`. |
+
+Data lives in the `pgdata` volume. `docker compose down` keeps it; `docker compose down -v`
+wipes it (the next backend boot re-seeds).
+
+> No Docker? In `backend/.env` switch to the commented SQLite block
+> (`DATABASE_CLIENT=sqlite`). Everything except the reset-password email works the same.
 
 ### 1. Backend (Strapi) - port 1337
 
@@ -95,15 +116,31 @@ On first boot the backend:
 2. runs any unapplied file in `database/migrations/`,
 3. creates the four LMS roles (`admin`, `content_manager`, `instructor`, `student`),
 4. writes the permission matrix from `src/rbac/permissions.js` into Strapi's permission table,
-5. creates the first Admin account (there would otherwise be no way in, since only an
+5. pins the auth settings (`src/bootstrap/auth-settings.js`): the plugin's own
+   `/auth/local/register` is closed, and the reset-password email links to
+   `FRONTEND_URL/reset-password`,
+6. creates the first Admin account (there would otherwise be no way in, since only an
    Admin can grant the Admin role),
-6. seeds demo courses, lessons, quizzes and blog posts when `SEED_DEMO_DATA=true`.
+7. seeds demo courses, lessons, quizzes and blog posts when `SEED_DEMO_DATA=true`.
 
 The seed is idempotent: the admin is only created when no admin exists, and the demo
 content only when there are no courses.
 
 Strapi's own admin UI is at http://localhost:1337/admin if you want to inspect the data.
 It is not part of the product - the LMS admin panel is the Next.js `/admin` route.
+
+### Whole stack in Docker (optional)
+
+Runs Postgres, Mailpit, Strapi and Next.js as containers - the closest thing to the
+deployed setup. Needs `backend/.env` to exist (for the secrets); the compose file
+overrides its database and SMTP addresses with the container ones.
+
+```bash
+docker compose --profile app up -d --build
+```
+
+Stop the host-run `npm run develop` / `npm run dev` first - the containers use ports
+1337 and 3000.
 
 ### Database migrations
 
@@ -140,6 +177,11 @@ Open http://localhost:3000.
 `STRAPI_URL` defaults to `http://localhost:1337`, so no `.env.local` is needed for local
 development. Create one from `.env.example` if your backend runs elsewhere.
 
+### Forgot password, locally
+
+`/forgot-password` sends a real email through SMTP. Locally it lands in Mailpit - open
+http://localhost:8025, click the link, and `/reset-password` sets the new password.
+
 ### Demo accounts
 
 Seeded when `SEED_DEMO_DATA=true`:
@@ -155,7 +197,8 @@ Seeded when `SEED_DEMO_DATA=true`:
 Both students are enrolled in the same course and only the first has completed a lesson,
 so the progress screens visibly show per-student numbers rather than a shared course
 counter. New sign-ups may choose Student or Instructor; the Content Manager and Admin
-roles can only be granted by an Admin from `/admin/users`.
+roles can only be granted by an Admin from `/admin/users`, where an Admin can also add
+accounts directly (a new teacher, a student, another manager) with any role.
 
 ---
 
@@ -163,10 +206,11 @@ roles can only be granted by an Admin from `/admin/users`.
 
 | Capability | Admin | Content Manager | Instructor | Student |
 | --- | :---: | :---: | :---: | :---: |
-| Manage users and roles | yes | no | no | no |
+| Manage users and roles (add, change role, delete) | yes | no | no | no |
 | Create / edit / delete courses | yes (any) | yes (any) | own only | no |
 | Create / edit / delete lessons | yes (any) | yes (any) | own courses | no |
 | Create / edit / delete quizzes | yes (any) | yes (any) | own courses | no |
+| Mark written exam answers | yes (any) | yes (any) | own courses | no |
 | View student progress | all students | all students | own courses | own only |
 | Write and manage blog posts | yes | yes | no | no |
 | Enroll in courses | no | no | no | yes |
@@ -224,17 +268,26 @@ server-side via `requireRole()`.
   percentage can never exceed 100. The logic lives in one service
   (`backend/src/api/lesson-progress/services/lesson-progress.js`), so the number a student
   sees and the number their instructor sees are computed by the same code.
-- **Quiz with auto-grading.** MCQ questions with four options each. Students receive the
+- **Quiz / exam with MCQ and written questions.** Each question is either multiple choice
+  or written. MCQ questions have up to four options. Students receive the
   quiz with `correctIndex` stripped out (`quizForStudent` in `backend/src/utils/dto.js`),
   submit only the option indexes they picked, and the comparison happens on the server
   against the quiz read fresh from the database - a score cannot be forged. The result is
   immediate, with a per-question review, and every attempt is stored in `quiz-attempt`
   and viewable later on **My Results**. Staff see attempt scores on their course's
   student list.
+- **Written answers, marked by staff.** A written answer is stored as *awaiting review*;
+  the attempt's status is `pending_review` and it has no pass/fail verdict yet. On the
+  course's **Grading** tab, the course owner (or an Admin / Content Manager) marks each
+  written answer right or wrong with optional feedback, next to the model answer that
+  only staff can see. The score is recomputed from every row on the server
+  (`backend/src/utils/grading.js`), so a marker cannot change an MCQ grade. The student
+  sees the final score and the feedback on **My Results**.
 - **Admin panel.** `/admin` shows platform statistics (users, users by role, courses,
   lessons, enrollments, quizzes, quiz attempts, published vs draft posts), all counted by
   Strapi so the dashboard cannot drift from the database. `/admin/users` lists every
-  account with search, changes anyone's role, and deletes accounts. Strapi refuses to let
+  account with search, adds new accounts with any role, changes anyone's role, and
+  deletes accounts. Strapi refuses to let
   an admin change or delete their own account or remove the last admin. Admins also see
   every course and every blog post through the shared staff area.
 - **Blog.** Admins and Content Managers write, edit, publish, unpublish and delete posts.
@@ -250,6 +303,7 @@ All paths are prefixed with `/api`. "Staff" means Admin, Content Manager or Inst
 | Method | Path | Who |
 | --- | --- | --- |
 | `POST` | `/auth/local` | public (login, Strapi plugin route) |
+| `POST` | `/auth/forgot-password`, `/auth/reset-password` | public (Strapi plugin routes) |
 | `POST` | `/account/register` | public (sign-up with role selection) |
 | `GET` | `/account/me` | any signed-in user |
 | `GET` | `/courses`, `/courses/:idOrSlug` | public |
@@ -267,10 +321,12 @@ All paths are prefixed with `/api`. "Staff" means Admin, Content Manager or Inst
 | `POST` | `/courses/:courseId/quiz/submit` | student (enrolled) |
 | `GET` | `/quiz-attempts/me` | student |
 | `GET` | `/quiz-attempts/course/:courseId` | staff (+ ownership check) |
+| `PUT` | `/quiz-attempts/:id/grade` | staff (+ ownership check) - mark written answers |
 | `GET` | `/blog-posts`, `/blog-posts/:idOrSlug` | public (published only) |
 | `GET` | `/blog-posts/mine`, `/blog-posts/editor/:idOrSlug` | Admin + Content Manager |
 | `POST` `PUT` `DELETE` | `/blog-posts`, `/blog-posts/:idOrSlug` | Admin + Content Manager |
 | `GET` | `/admin-panel/stats`, `/admin-panel/users` | Admin |
+| `POST` | `/admin-panel/users` | Admin - add a user with any role |
 | `PUT` | `/admin-panel/users/:id/role` | Admin |
 | `DELETE` | `/admin-panel/users/:id` | Admin |
 
@@ -280,10 +336,13 @@ All paths are prefixed with `/api`. "Staff" means Admin, Content Manager or Inst
 
 ### Backend on Railway
 
-1. New project -> deploy from this repo, root directory `backend`.
+1. New project -> deploy from this repo, root directory `backend`. Railway finds
+   `backend/Dockerfile` and builds the image from it (the same one `docker compose`
+   uses locally).
 2. Add a **Postgres** service. Railway injects `DATABASE_URL`, which switches Strapi's
    database client from SQLite to Postgres automatically (`backend/config/database.js`).
-3. Build command `npm run build`, start command `npm run start`.
+3. With the Dockerfile there is nothing to configure for build/start. (Without it, use
+   build command `npm run build` and start command `npm run start`.)
 4. Environment variables:
 
    | Variable | Value |
@@ -295,6 +354,9 @@ All paths are prefixed with `/api`. "Staff" means Admin, Content Manager or Inst
    | `PUBLIC_URL` | the Railway URL |
    | `IS_PROXIED` | `true` |
    | `CORS_ORIGINS` | the Vercel URL |
+   | `FRONTEND_URL` | the Vercel URL (link in the reset-password email) |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM` | any SMTP provider, e.g. Gmail with an app password |
+   | `CLOUDINARY_NAME`, `CLOUDINARY_KEY`, `CLOUDINARY_SECRET` | optional; local disk is used when unset |
    | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` | the first admin's credentials |
    | `SEED_DEMO_DATA` | `true` for a demo deployment, `false` once real content exists |
 
@@ -319,8 +381,8 @@ npx strapi transfer --to https://your-backend.up.railway.app/admin
    | --- | --- |
    | `STRAPI_URL` | the Railway backend URL, no trailing slash and no `/api` |
 
-3. Deploy, then put the resulting Vercel URL into the backend's `CORS_ORIGINS` and redeploy
-   the backend.
+3. Deploy, then put the resulting Vercel URL into the backend's `CORS_ORIGINS` and
+   `FRONTEND_URL` and redeploy the backend.
 
 ---
 
@@ -335,13 +397,16 @@ servers first, then:
 ./scripts/smoke-pages.ps1     # every page rendered once per role, status + content
 ```
 
+Strapi rate-limits logins, so wait about a minute between script runs.
+
 - `smoke-rbac.ps1` asserts each endpoint's status code for anonymous, Student,
   Instructor, Content Manager and Admin callers - for example that a Student gets 403 on
   `POST /courses` and an Admin gets 403 on `POST /enrollments`.
 - `smoke-features.ps1` completes a lesson and checks the count and percentage move, that
   the write agrees with a fresh read, that un-completing reverses it, and that the second
   student's percentage is unaffected. It then submits an all-correct and an all-wrong quiz
-  attempt (100% / 0%), confirms students never receive `correctIndex` while staff do, and
+  attempt, checks the written answer waits for a mark, marks it, expects 100% / 0%,
+  confirms students never receive `correctIndex` or model answers while staff do, and
   creates a draft post to confirm it is absent from the public list and 404 by slug before
   publishing and cleaning it up.
 - `smoke-pages.ps1` signs in as each role and asserts the status code and a distinctive

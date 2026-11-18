@@ -80,7 +80,9 @@ Check 'progress is per student, not per course' `
 # -------------------------------------------------------------------- quiz ----
 '--- quiz auto-grading ---'
 
-$quizCourse = $courses | Where-Object { $_.hasQuiz } | Select-Object -First 1
+# Prefer the demo course whose exam mixes MCQ and written questions.
+$quizCourse = $courses | Where-Object { $_.hasQuiz -and $_.slug -eq 'modern-javascript-foundations' } | Select-Object -First 1
+if (-not $quizCourse) { $quizCourse = $courses | Where-Object { $_.hasQuiz } | Select-Object -First 1 }
 try { Api POST '/enrollments' $student @{ courseId = $quizCourse.id } | Out-Null } catch {}
 
 $studentQuiz = (Api GET "/courses/$($quizCourse.slug)/quiz" $student $null).data
@@ -89,14 +91,29 @@ $staffQuiz   = (Api GET "/courses/$($quizCourse.slug)/quiz" $admin   $null).data
 $studentJson = $studentQuiz | ConvertTo-Json -Depth 8
 Check 'students never receive the answer key' (-not ($studentJson -match 'correctIndex')) `
   "$($studentQuiz.questions.Count) questions, no correctIndex field"
-Check 'staff do receive the answer key' ($null -ne $staffQuiz.questions[0].correctIndex) `
+$firstMcq = $staffQuiz.questions | Where-Object { $_.type -ne 'written' } | Select-Object -First 1
+Check 'staff do receive the answer key' ($null -ne $firstMcq.correctIndex) `
   'correctIndex present for the editor'
+Check 'students never receive model answers' (-not ($studentJson -match 'modelAnswer')) `
+  'written-question model answers stay on the server'
 
-$allCorrect = @($staffQuiz.questions | ForEach-Object { $_.correctIndex })
-$allWrong   = @($staffQuiz.questions | ForEach-Object { if ($_.correctIndex -eq 0) { 1 } else { 0 } })
+# MCQ: the option index. Written: some text when trying to get it right, an
+# empty string (= automatically wrong) when trying to get it wrong.
+$allCorrect = @($staffQuiz.questions | ForEach-Object { if ($_.type -eq 'written') { 'A considered written answer.' } else { $_.correctIndex } })
+$allWrong   = @($staffQuiz.questions | ForEach-Object { if ($_.type -eq 'written') { '' } elseif ($_.correctIndex -eq 0) { 1 } else { 0 } })
+$writtenIndexes = @(for ($i = 0; $i -lt $staffQuiz.questions.Count; $i++) { if ($staffQuiz.questions[$i].type -eq 'written') { $i } })
 
 $perfect = (Api POST "/courses/$($quizCourse.slug)/quiz/submit" $student @{ answers = $allCorrect }).data
-Check 'all-correct scores 100%' ($perfect.percentage -eq 100) `
+
+if ($writtenIndexes.Count -gt 0) {
+  Check 'written answers wait for a staff mark' ($perfect.status -eq 'pending_review' -and $null -eq $perfect.passed) `
+    "status=$($perfect.status), $($perfect.pendingCount) to mark"
+
+  $grades = @($writtenIndexes | ForEach-Object { @{ questionIndex = $_; correct = $true; feedback = 'Well explained' } })
+  $perfect = (Api PUT "/quiz-attempts/$($perfect.id)/grade" $admin @{ grades = $grades }).data
+}
+
+Check 'all-correct scores 100%' ($perfect.percentage -eq 100 -and $perfect.status -eq 'graded') `
   "$($perfect.score)/$($perfect.totalQuestions) = $($perfect.percentage)%, passed=$($perfect.passed)"
 
 $failed = (Api POST "/courses/$($quizCourse.slug)/quiz/submit" $student @{ answers = $allWrong }).data
