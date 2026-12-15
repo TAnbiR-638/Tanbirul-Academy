@@ -23,7 +23,8 @@ const storeToken = async (jwt: string) => {
  */
 const safeNext = (value: FormDataEntryValue | null): string => {
   const next = asString(value);
-  return next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+  // Browsers read "/\host" like "//host" and drop control characters, so both are refused.
+  return /^\/(?![/\\])[^\x00-\x1f]*$/.test(next) ? next : '/dashboard';
 };
 
 /**
@@ -50,7 +51,9 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
     const message =
       error instanceof ApiError && error.status === 400
         ? 'Those credentials do not match an account'
-        : 'Could not sign you in. Please try again.';
+        : error instanceof ApiError && error.status === 429
+          ? 'Too many sign-in attempts. Please wait a minute and try again.'
+          : 'Could not sign you in. Please try again.';
     return { ok: false, message };
   }
 

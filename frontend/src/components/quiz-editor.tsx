@@ -12,7 +12,8 @@ import { Alert, Badge, Button, Card, Field } from './ui';
  * replaces the question list in a single write.
  *
  * Two question types:
- *   - MCQ:     options + one correct option. Graded automatically on submit.
+ *   - MCQ:     options + one correct option, plus an optional explanation the
+ *              student sees after submitting. Graded automatically.
  *   - Written: free-text answer, optional model answer for the marker. Marked by
  *              staff on the course's "Grading" tab.
  */
@@ -23,6 +24,7 @@ type DraftQuestion = {
   options: string[];
   correctIndex: number;
   modelAnswer: string;
+  explanation: string;
 };
 
 const OPTION_COUNT = 4;
@@ -33,6 +35,7 @@ const blankQuestion = (type: QuestionType = 'mcq'): DraftQuestion => ({
   options: Array.from({ length: OPTION_COUNT }, () => ''),
   correctIndex: 0,
   modelAnswer: '',
+  explanation: '',
 });
 
 const toDraftQuestions = (quiz: QuizForStaff | null): DraftQuestion[] => {
@@ -47,6 +50,7 @@ const toDraftQuestions = (quiz: QuizForStaff | null): DraftQuestion[] => {
     ),
     correctIndex: question.correctIndex ?? 0,
     modelAnswer: question.modelAnswer ?? '',
+    explanation: question.explanation ?? '',
   }));
 };
 
@@ -109,6 +113,7 @@ export function QuizEditor({ courseId, quiz }: { courseId: string; quiz: QuizFor
             options: [],
             correctIndex: null,
             modelAnswer: question.modelAnswer.trim(),
+            explanation: '',
           };
         }
 
@@ -124,6 +129,7 @@ export function QuizEditor({ courseId, quiz }: { courseId: string; quiz: QuizFor
           // Indexes shift when empty options are removed - re-find the answer.
           correctIndex: Math.max(0, kept.indexOf(correct)),
           modelAnswer: '',
+          explanation: question.explanation.trim(),
         };
       }),
     };
@@ -278,30 +284,50 @@ export function QuizEditor({ courseId, quiz }: { courseId: string; quiz: QuizFor
               </Field>
 
               {question.type === 'mcq' ? (
-                <fieldset className="mt-4">
-                  <legend className="field-label">Options — select the correct one</legend>
+                <>
+                  <fieldset className="mt-4">
+                    <legend className="field-label">Options — select the correct one</legend>
 
-                  <div className="space-y-2">
-                    {question.options.map((option, optionIndex) => (
-                      <label key={optionIndex} className="flex items-center gap-3">
-                        <input
-                          type="radio"
-                          name={`correct-${questionIndex}`}
-                          className="h-4 w-4 accent-brand-600 dark:accent-brand-400"
-                          checked={question.correctIndex === optionIndex}
-                          onChange={() => patchQuestion(questionIndex, { correctIndex: optionIndex })}
-                          aria-label={`Mark option ${optionIndex + 1} as correct`}
-                        />
-                        <input
-                          className="field"
-                          value={option}
-                          placeholder={`Option ${optionIndex + 1}${optionIndex > 1 ? ' (optional)' : ''}`}
-                          onChange={(event) => patchOption(questionIndex, optionIndex, event.target.value)}
-                        />
-                      </label>
-                    ))}
+                    <div className="space-y-2">
+                      {question.options.map((option, optionIndex) => (
+                        <label key={optionIndex} className="flex items-center gap-3">
+                          <input
+                            type="radio"
+                            name={`correct-${questionIndex}`}
+                            className="h-4 w-4 accent-brand-600 dark:accent-brand-400"
+                            checked={question.correctIndex === optionIndex}
+                            onChange={() => patchQuestion(questionIndex, { correctIndex: optionIndex })}
+                            aria-label={`Mark option ${optionIndex + 1} as correct`}
+                          />
+                          <input
+                            className="field"
+                            value={option}
+                            placeholder={`Option ${optionIndex + 1}${optionIndex > 1 ? ' (optional)' : ''}`}
+                            onChange={(event) => patchOption(questionIndex, optionIndex, event.target.value)}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <div className="mt-4">
+                    <Field
+                      label="Answer explanation (optional)"
+                      htmlFor={`explanation-${questionIndex}`}
+                      hint="Shown to students under this question after they submit."
+                    >
+                      <textarea
+                        id={`explanation-${questionIndex}`}
+                        className="field min-h-[4.5rem]"
+                        rows={2}
+                        maxLength={2000}
+                        value={question.explanation}
+                        placeholder="Why is this option correct?"
+                        onChange={(event) => patchQuestion(questionIndex, { explanation: event.target.value })}
+                      />
+                    </Field>
                   </div>
-                </fieldset>
+                </>
               ) : (
                 <div className="mt-4">
                   <Field
@@ -349,7 +375,8 @@ export function QuizEditor({ courseId, quiz }: { courseId: string; quiz: QuizFor
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
         Saving replaces the whole question list. Students only ever receive the questions and options —
-        correct answers and model answers stay on the server, and grading happens there.
+        correct answers and model answers stay on the server, and grading happens there. Explanations
+        appear once a student has submitted.
       </p>
     </div>
   );

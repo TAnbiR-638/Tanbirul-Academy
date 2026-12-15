@@ -11,6 +11,8 @@ const UID = 'api::quiz.quiz';
 const COURSE_UID = 'api::course.course';
 const ATTEMPT_UID = 'api::quiz-attempt.quiz-attempt';
 
+const MAX_EXPLANATION_LENGTH = 2000;
+
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : '');
 
 /**
@@ -39,6 +41,7 @@ const parseQuestions = (raw) => {
         options: [],
         correctIndex: null,
         modelAnswer: trimmed(question.modelAnswer) || null,
+        explanation: null,
       });
       continue;
     }
@@ -47,17 +50,24 @@ const parseQuestions = (raw) => {
     const options = rawOptions.filter(Boolean);
 
     if (options.length < 2) return { error: `${label}: give at least two options` };
+    // Two identical options would leave a student guessing which one is "right".
+    if (new Set(options).size !== options.length) return { error: `${label}: every option must be different` };
 
     // correctIndex points into the options as sent. Blank options are dropped,
     // so translate it to the index of the same option in the cleaned list -
     // otherwise the answer key would silently shift onto a different option.
-    const sentIndex = Number(question.correctIndex);
+    const sentIndex = question.correctIndex;
     if (!Number.isInteger(sentIndex) || sentIndex < 0 || sentIndex >= rawOptions.length || !rawOptions[sentIndex]) {
       return { error: `${label}: mark which option is the correct answer` };
     }
     const correctIndex = rawOptions.slice(0, sentIndex).filter(Boolean).length;
 
-    questions.push({ type, prompt, options, correctIndex, modelAnswer: null });
+    const explanation = trimmed(question.explanation);
+    if (explanation.length > MAX_EXPLANATION_LENGTH) {
+      return { error: `${label}: keep the explanation under ${MAX_EXPLANATION_LENGTH} characters` };
+    }
+
+    questions.push({ type, prompt, options, correctIndex, modelAnswer: null, explanation: explanation || null });
   }
 
   return { questions };

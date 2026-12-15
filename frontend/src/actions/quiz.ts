@@ -16,6 +16,7 @@ export type QuizDraft = {
     options: string[];
     correctIndex: number | null;
     modelAnswer: string;
+    explanation: string;
   }[];
 };
 

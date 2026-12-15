@@ -4,6 +4,7 @@ const { factories } = require('@strapi/strapi');
 
 const { courseSummary } = require('../../../utils/dto');
 const POPULATE = require('../../../utils/populate');
+const { withUserLock } = require('../../../utils/row-lock');
 
 const UID = 'api::enrollment.enrollment';
 const COURSE_UID = 'api::course.course';
@@ -18,29 +19,30 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
     const user = ctx.state.user;
     const courseId = ctx.request.body?.courseId;
 
-    if (!courseId) return ctx.badRequest('courseId is required');
+    if (!courseId || typeof courseId !== 'string') return ctx.badRequest('courseId is required');
 
     const course = await strapi.service(COURSE_UID).findByIdOrSlug(courseId, POPULATE.COURSE_SUMMARY);
     if (!course) return ctx.notFound('Course not found');
 
     // Enrolling twice is a no-op instead of an error: double clicks and stale
     // tabs are normal, and the table stays one row per (student, course).
-    const existing = await strapi.service(UID).findFor(user.id, course.documentId);
-    if (existing) {
-      return { data: { id: existing.documentId, course: courseSummary(course), alreadyEnrolled: true } };
-    }
+    const { enrollment, alreadyEnrolled } = await withUserLock(strapi, user.id, async () => {
+      const existing = await strapi.service(UID).findFor(user.id, course.documentId);
+      if (existing) return { enrollment: existing, alreadyEnrolled: true };
 
-    const enrollment = await strapi.documents(UID).create({
-      data: {
-        student: user.id,
-        course: course.id,
-        enrolledAt: new Date().toISOString(),
-      },
+      const created = await strapi.documents(UID).create({
+        data: {
+          student: user.id,
+          course: course.id,
+          enrolledAt: new Date().toISOString(),
+        },
+      });
+      return { enrollment: created, alreadyEnrolled: false };
     });
 
-    ctx.status = 201;
+    ctx.status = alreadyEnrolled ? 200 : 201;
     return {
-      data: { id: enrollment.documentId, course: courseSummary(course), alreadyEnrolled: false },
+      data: { id: enrollment.documentId, course: courseSummary(course), alreadyEnrolled },
     };
   },
 

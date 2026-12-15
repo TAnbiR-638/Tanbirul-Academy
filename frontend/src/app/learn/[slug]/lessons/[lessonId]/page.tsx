@@ -33,6 +33,8 @@ export default async function LessonPage({
 
   const { course, lessons, progress } = courseProgress;
   const position = lessons.findIndex((item) => item.id === lesson.id);
+  // A lesson of another course does not belong under this course's address.
+  if (position === -1) notFound();
   const previous = position > 0 ? lessons[position - 1] : null;
   const next = position >= 0 && position < lessons.length - 1 ? lessons[position + 1] : null;
   const embedUrl = lesson.videoUrl ? toEmbedUrl(lesson.videoUrl) : null;

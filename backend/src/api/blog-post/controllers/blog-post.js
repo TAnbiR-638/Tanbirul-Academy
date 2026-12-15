@@ -5,6 +5,7 @@ const { factories } = require('@strapi/strapi');
 const { canManageBlogPost, isAdmin } = require('../../../utils/authz');
 const { blogPostSummary, blogPostDetail } = require('../../../utils/dto');
 const POPULATE = require('../../../utils/populate');
+const { pageParams } = require('../../../utils/pagination');
 const { uniqueSlug } = require('../../../utils/slug');
 
 const UID = 'api::blog-post.blog-post';
@@ -21,8 +22,7 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
    * merely hidden in the UI: it is never part of the response at all.
    */
   async find(ctx) {
-    const page = Math.max(1, Number(ctx.query.page) || 1);
-    const pageSize = Math.min(50, Math.max(1, Number(ctx.query.pageSize) || 9));
+    const { page, pageSize } = pageParams(ctx.query, 9);
     const filters = { status: PUBLISHED };
 
     const [posts, total] = await Promise.all([

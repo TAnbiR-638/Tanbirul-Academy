@@ -34,6 +34,13 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(login);
   }
 
+  // Sent here by requireUser(): the token was refused (expired, account deleted).
+  if (hasToken && pathname === '/login' && request.nextUrl.searchParams.has('expired')) {
+    const response = NextResponse.next();
+    response.cookies.delete(AUTH_COOKIE);
+    return response;
+  }
+
   if (hasToken && (pathname === '/login' || pathname === '/register')) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }

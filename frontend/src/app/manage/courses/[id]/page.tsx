@@ -10,7 +10,7 @@ import { ActionForm } from '@/components/action-form';
 import { CourseForm } from '@/components/course-form';
 import { CourseManageTabs } from '@/components/course-manage-tabs';
 import { LessonEditor } from '@/components/lesson-editor';
-import { Card, PageHeader, SectionTitle } from '@/components/ui';
+import { Alert, Card, PageHeader, SectionTitle } from '@/components/ui';
 import type { LessonDetail } from '@/lib/types';
 
 export async function generateMetadata({
@@ -26,8 +26,15 @@ export async function generateMetadata({
 /**
  * Course editor: the course fields, its lessons, and deletion.
  */
-export default async function EditCoursePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditCoursePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ cover?: string }>;
+}) {
   const { id } = await params;
+  const { cover } = await searchParams;
   const user = await requireRole(STAFF_ROLES);
   const course = await getCourse(id);
 
@@ -44,6 +51,12 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
       <PageHeader title={course.title} description={`/courses/${course.slug}`} />
 
       <CourseManageTabs courseId={course.id} />
+
+      {cover === 'failed' && !course.coverImageUrl ? (
+        <Alert tone="error" className="mb-6">
+          The course was created, but its cover image could not be uploaded. Please add it again below.
+        </Alert>
+      ) : null}
 
       <div className="grid gap-8 lg:grid-cols-[22rem_1fr]">
         <div className="space-y-6">

@@ -1,3 +1,5 @@
+const { passwordProblem } = require('../src/utils/account-rules');
+
 /**
  * Plugin configuration.
  *
@@ -20,6 +22,10 @@ module.exports = ({ env }) => {
       config: {
         jwt: {
           expiresIn: env('JWT_EXPIRES_IN', '7d'),
+        },
+        // Resetting a password follows the same rules as choosing one at sign-up.
+        validationRules: {
+          validatePassword: (password) => passwordProblem(password) === null,
         },
         // fullName is the only profile field we added to the user model.
         register: {

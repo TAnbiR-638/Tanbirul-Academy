@@ -4,20 +4,35 @@ const { factories } = require('@strapi/strapi');
 
 const { canManageCourse, hasPlatformReach } = require('../../../utils/authz');
 const { courseSummary, courseDetail, userBrief, lessonSummary, byOrder } = require('../../../utils/dto');
+const { detectImageType } = require('../../../utils/image-upload');
 const POPULATE = require('../../../utils/populate');
+const { isDbId } = require('../../../utils/db-id');
+const { pageParams } = require('../../../utils/pagination');
 const { uniqueSlug } = require('../../../utils/slug');
+const { STAFF_ROLES } = require('../../../rbac/roles');
 
 const UID = 'api::course.course';
+const BAD_OWNER = 'The course owner must be an existing staff member';
 
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : undefined);
 
 const attemptStatus = (attempt) => (attempt.status === 'pending_review' ? 'pending_review' : 'graded');
 
+/** The id of the staff member a course may be handed to, or null if `ownerId` is not one. */
+const findOwnerId = async (strapi, ownerId) => {
+  const id = Number(ownerId);
+  if (!isDbId(id)) return null;
+
+  const owner = await strapi.db
+    .query('plugin::users-permissions.user')
+    .findOne({ where: { id }, populate: { role: true } });
+  return STAFF_ROLES.includes(owner?.role?.type) ? id : null;
+};
+
 module.exports = factories.createCoreController(UID, ({ strapi }) => ({
   /** Public catalogue, with search + pagination. */
   async find(ctx) {
-    const page = Math.max(1, Number(ctx.query.page) || 1);
-    const pageSize = Math.min(50, Math.max(1, Number(ctx.query.pageSize) || 12));
+    const { page, pageSize } = pageParams(ctx.query, 12);
     const search = trimmed(ctx.query.q);
 
     const filters = search
@@ -79,7 +94,8 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
 
     // Instructors always own what they create. Admin / Content Manager may hand
     // a course to an instructor, and default to owning it themselves.
-    const owner = hasPlatformReach(user) && ownerId ? Number(ownerId) : user.id;
+    const owner = hasPlatformReach(user) && ownerId ? await findOwnerId(strapi, ownerId) : user.id;
+    if (!owner) return ctx.badRequest(BAD_OWNER);
 
     const course = await strapi.documents(UID).create({
       data: {
@@ -118,15 +134,63 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
       }
     }
     if (description !== undefined) data.description = trimmed(description) ?? '';
-    if (coverImageUrl !== undefined) data.coverImageUrl = trimmed(coverImageUrl) || null;
-    if (ownerId !== undefined && hasPlatformReach(user)) data.owner = Number(ownerId);
+    if (ownerId !== undefined && hasPlatformReach(user)) {
+      data.owner = await findOwnerId(strapi, ownerId);
+      if (!data.owner) return ctx.badRequest(BAD_OWNER);
+    }
 
-    const updated = await strapi.documents(UID).update({
+    let updated = await strapi.documents(UID).update({
       documentId: course.documentId,
       data,
       populate: POPULATE.COURSE_DETAIL,
     });
 
+    // Sending a link (or an empty one) replaces an uploaded cover.
+    if (coverImageUrl !== undefined) {
+      updated = await strapi
+        .service(UID)
+        .setCover(course, { url: trimmed(coverImageUrl) || null }, POPULATE.COURSE_DETAIL);
+    }
+
+    return { data: courseDetail(updated) };
+  },
+
+  /**
+   * POST /courses/:idOrSlug/cover  (multipart, one image in the field "files")
+   *
+   * The size limit is applied by the body parser; the type is read from the
+   * file's bytes. The field has to be called "files": that is the one whose
+   * temporary copy Strapi cleans up after the request.
+   */
+  async uploadCover(ctx) {
+    const user = ctx.state.user;
+    const course = await strapi
+      .service(UID)
+      .findByIdOrSlug(ctx.params.idOrSlug, POPULATE.COURSE_DETAIL);
+
+    if (!course) return ctx.notFound('Course not found');
+    if (!canManageCourse(user, course)) {
+      return ctx.forbidden('You can only edit your own courses');
+    }
+
+    const upload = ctx.request.files?.files;
+    if (!upload || Array.isArray(upload)) return ctx.badRequest('Send exactly one image file');
+
+    const type = await detectImageType(upload.filepath);
+    if (!type) return ctx.badRequest('The cover must be a PNG, JPG or WebP image');
+
+    const name = `cover-${course.slug}.${type.ext}`;
+    const [file] = await strapi.plugin('upload').service('upload').upload({
+      data: { fileInfo: { name } },
+      files: {
+        filepath: upload.filepath,
+        originalFilename: name,
+        mimetype: type.mime,
+        size: upload.size,
+      },
+    });
+
+    const updated = await strapi.service(UID).setCover(course, { file }, POPULATE.COURSE_DETAIL);
     return { data: courseDetail(updated) };
   },
 

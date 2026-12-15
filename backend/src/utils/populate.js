@@ -6,6 +6,7 @@ const OWNER = { owner: { populate: { role: true } } };
 
 const COURSE_SUMMARY = {
   ...OWNER,
+  coverImage: true,
   lessons: { fields: ['id'] },
   quiz: { fields: ['id'] },
   enrollments: { fields: ['id'] },
@@ -13,6 +14,7 @@ const COURSE_SUMMARY = {
 
 const COURSE_DETAIL = {
   ...OWNER,
+  coverImage: true,
   lessons: true,
   quiz: { fields: ['id'] },
   enrollments: { fields: ['id'] },

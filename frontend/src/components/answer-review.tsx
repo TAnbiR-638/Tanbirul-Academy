@@ -129,6 +129,13 @@ export function AnswerRow({ answer, children }: { answer: GradedAnswer; children
         </ul>
       )}
 
+      {answer.explanation ? (
+        <p className="mt-3 whitespace-pre-line rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800 dark:bg-brand-950/30 dark:text-brand-300">
+          <span className="font-semibold">Explanation: </span>
+          {answer.explanation}
+        </p>
+      ) : null}
+
       {children}
     </div>
   );

@@ -40,12 +40,12 @@ export const toEmbedUrl = (url: string): string | null => {
     if (parsed.hostname === 'youtu.be') {
       return `https://www.youtube.com/embed${parsed.pathname}`;
     }
-    if (parsed.hostname.endsWith('youtube.com')) {
+    if (/(^|\.)youtube\.com$/.test(parsed.hostname)) {
       const id = parsed.searchParams.get('v');
       if (id) return `https://www.youtube.com/embed/${id}`;
       if (parsed.pathname.startsWith('/embed/')) return url;
     }
-    if (parsed.hostname.endsWith('vimeo.com')) {
+    if (/(^|\.)vimeo\.com$/.test(parsed.hostname)) {
       return `https://player.vimeo.com/video${parsed.pathname}`;
     }
     return null;

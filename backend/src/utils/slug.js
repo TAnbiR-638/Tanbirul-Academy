@@ -1,5 +1,8 @@
 'use strict';
 
+/** `/courses/mine` and `/blog-posts/mine` are routes, so no record may take that slug. */
+const RESERVED_SLUGS = ['mine'];
+
 const slugify = (value) =>
   String(value)
     .toLowerCase()
@@ -17,7 +20,7 @@ const slugify = (value) =>
  */
 const uniqueSlug = async (strapi, uid, title, excludeDocumentId = null) => {
   const base = slugify(title) || 'untitled';
-  let candidate = base;
+  let candidate = RESERVED_SLUGS.includes(base) ? `${base}-1` : base;
   let suffix = 2;
 
   /* eslint-disable no-await-in-loop */

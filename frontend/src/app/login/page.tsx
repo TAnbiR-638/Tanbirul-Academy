@@ -2,15 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { LoginForm } from '@/components/login-form';
+import { Alert } from '@/components/ui';
 
 export const metadata: Metadata = { title: 'Log in' };
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; expired?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, expired } = await searchParams;
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center">
@@ -40,6 +41,11 @@ export default async function LoginPage({
         <div
           className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/80 p-8 shadow-sm"
         >
+          {expired ? (
+            <Alert tone="info" className="mb-4">
+              Your session has ended. Please sign in again.
+            </Alert>
+          ) : null}
           <LoginForm next={next} />
         </div>
 

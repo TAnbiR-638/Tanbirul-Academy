@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 
 import { listCourses } from '@/lib/data';
 import { CourseCard } from '@/components/course-card';
@@ -17,6 +18,8 @@ export default async function CoursesPage({
   const page = Math.max(1, Number(pageParam) || 1);
 
   const { data: courses, meta } = await listCourses({ page, q });
+  // Past the end (an old link, or items were deleted): go to the last page instead.
+  if (meta.pageCount > 0 && page > meta.pageCount) redirect(`/courses?${new URLSearchParams({ ...(q ? { q } : {}), page: String(meta.pageCount) })}`);
 
   return (
     <div>

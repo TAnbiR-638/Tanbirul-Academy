@@ -175,6 +175,9 @@ npm run dev
 
 Open http://localhost:3000.
 
+To give each visitor their own login rate limit locally too, put the same `PROXY_SECRET` in
+`backend/.env` and `frontend/.env.local`.
+
 `STRAPI_URL` defaults to `http://localhost:1337`, so no `.env.local` is needed for local
 development. Create one from `.env.example` if your backend runs elsewhere.
 
@@ -252,7 +255,10 @@ server-side via `requireRole()`.
   hiding UI. Each role also lands on its own home: Admin -> `/admin`, Content Manager and
   Instructor -> `/manage`, Student -> `/my-courses`.
 - **Course management.** Create, edit and delete courses with a title, description and
-  cover image; add, reorder, edit and delete lessons inside a course.
+  cover image; add, reorder, edit and delete lessons inside a course. The cover is a
+  PNG, JPG or WebP picked from the device (2 MB at most) or a link. The backend checks the
+  file's own bytes rather than its name, and deletes the old file when a cover is replaced
+  or removed or its course is deleted, so each course stores at most one cover.
 - **Enrollment.** Students enroll from a course page. Enrolled courses live on a separate
   **My Courses** page, apart from the public catalogue.
 - **Lessons viewed in sequence.** The course player lists lessons in order, marks which
@@ -270,7 +276,8 @@ server-side via `requireRole()`.
   (`backend/src/api/lesson-progress/services/lesson-progress.js`), so the number a student
   sees and the number their instructor sees are computed by the same code.
 - **Quiz / exam with MCQ and written questions.** Each question is either multiple choice
-  or written. MCQ questions have up to four options. Students receive the
+  or written. MCQ questions have up to four options and an optional answer explanation,
+  which students see only in the review after submitting. Students receive the
   quiz with `correctIndex` stripped out (`quizForStudent` in `backend/src/utils/dto.js`),
   submit only the option indexes they picked, and the comparison happens on the server
   against the quiz read fresh from the database - a score cannot be forged. The result is
@@ -310,6 +317,7 @@ All paths are prefixed with `/api`. "Staff" means Admin, Content Manager or Inst
 | `GET` | `/courses`, `/courses/:idOrSlug` | public |
 | `GET` | `/courses/mine` | staff (own courses for an Instructor) |
 | `POST` `PUT` `DELETE` | `/courses`, `/courses/:idOrSlug` | staff (+ ownership check) |
+| `POST` | `/courses/:idOrSlug/cover` | staff (+ ownership check) - multipart image, field `files` |
 | `GET` | `/courses/:idOrSlug/progress` | staff (+ ownership check) |
 | `GET` | `/courses/:idOrSlug/my-progress` | student |
 | `GET` | `/lessons/:documentId` | any signed-in user (+ enrollment or ownership) |
@@ -356,8 +364,9 @@ All paths are prefixed with `/api`. "Staff" means Admin, Content Manager or Inst
    | `IS_PROXIED` | `true` |
    | `CORS_ORIGINS` | the Vercel URL |
    | `FRONTEND_URL` | the Vercel URL (link in the reset-password email) |
+   | `PROXY_SECRET` | one generated secret, the same value as on Vercel |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM` | any SMTP provider, e.g. Gmail with an app password |
-   | `CLOUDINARY_NAME`, `CLOUDINARY_KEY`, `CLOUDINARY_SECRET` | optional; local disk is used when unset |
+   | `CLOUDINARY_NAME`, `CLOUDINARY_KEY`, `CLOUDINARY_SECRET` | needed to keep uploaded covers: without them files go to the container's disk, which is wiped on every deploy unless a Railway volume is mounted at `/opt/app/public/uploads` |
    | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` | the first admin's credentials |
    | `SEED_DEMO_DATA` | `true` for a demo deployment, `false` once real content exists |
 
@@ -376,11 +385,17 @@ npx strapi transfer --to https://your-backend.up.railway.app/admin
 ### Frontend on Vercel
 
 1. Import the repo, root directory `frontend`. The framework preset is detected as Next.js.
-2. One environment variable:
+2. Two environment variables:
 
    | Variable | Value |
    | --- | --- |
    | `STRAPI_URL` | the Railway backend URL, no trailing slash and no `/api` |
+   | `PROXY_SECRET` | the same value as on Railway |
+
+   Strapi allows 10 sign-ins per minute per address, and sees every website visitor
+   behind the Next.js server's address. With `PROXY_SECRET` set on both sides, Next.js
+   passes on the visitor's own address and each visitor gets their own limit. Without it
+   everything works, but all visitors share one limit.
 
 3. Deploy, then put the resulting Vercel URL into the backend's `CORS_ORIGINS` and
    `FRONTEND_URL` and redeploy the backend.
@@ -389,7 +404,7 @@ npx strapi transfer --to https://your-backend.up.railway.app/admin
 
 ## Verifying it works
 
-### API test suite (52 tests)
+### API test suite (74 tests)
 
 `scripts/api.test.mjs` runs on Node's built-in test runner (no dependencies) against the
 running backend. Start Postgres + Mailpit and the backend first, then from the repo root:
@@ -402,18 +417,33 @@ node --test scripts/api.test.mjs
 | --- | --- |
 | 1. Authentication | sign-up per role, no self-assigned Admin/Content Manager, validation, Strapi's own register route closed, login, `/account/me`, forgot → email in Mailpit → reset → login |
 | 2. Permission matrix | every row of the matrix for Admin, Content Manager, Instructor, Student and anonymous - including "own courses only" and a role change taking effect immediately |
-| 3. Course management | lesson order, text + video URL, lesson bodies not leaked publicly, validation, unique slugs, ownership on create, cascade delete |
+| 3. Course management | lesson order, text + video URL, lesson bodies not leaked publicly, validation, unique slugs, ownership on create, no owner or author emails in public responses, cover upload (type, size, ownership, file cleanup), cascade delete |
 | 4. Enrollment | idempotent enroll, My Courses, lessons gated by enrollment, lessons in sequence |
 | 5. Progress | 0% start, 3 of 5 = 60%, no double counting, per student, persists across sessions, uncomplete, staff view agrees, lesson deletion recomputes, empty course = 0% |
-| 6. Quiz | validation, answer key and model answers never sent to students, auto-grading, partial and unanswered, forged scores ignored, stored results, written answers pending → marked by the owner only, MCQ grades cannot be overridden |
+| 6. Quiz | validation, answer key and model answers never sent to students, explanations only after submitting, auto-grading, partial and unanswered, forged scores ignored, stored results, written answers pending → marked by the owner only, MCQ grades cannot be overridden |
 | 7. Blog | drafts hidden from list and URL, publish / unpublish, Admin controls all posts, a Content Manager only their own, unique slugs |
 | 8. Admin panel | stats add up, add user with any role, search, cannot change own role or delete self, deleting a user cleans learner data and reassigns courses |
-| 9. Rate limit | repeated failed logins are throttled (429) |
+| 9. Corner cases | bad ids, owners and NUL characters never crash the server, malformed bodies, odd paging, length limits, `Mine` / Bangla / markup titles, unsafe video links, double clicks and double sign-ups store one row, deleted users' tokens, ambiguous quiz keys, stored results survive quiz edits, unsafe file names, 404s everywhere |
+| 10. Rate limit | repeated failed logins are throttled (429), and a made-up visitor address does not get around it |
 
 Every record it creates carries a run id and is deleted at the end, so it can run against
 the demo database repeatedly. Env overrides: `API_URL`, `MAILPIT_URL`, `ADMIN_EMAIL`,
 `ADMIN_PASSWORD`. The last group fills Strapi's login rate limit (10 per minute), so wait
 a minute before running the smoke scripts after it.
+
+### Website test suite (27 tests)
+
+`scripts/pages.test.mjs` needs the frontend running too. It opens every page as every
+role and submits the forms the way a browser without JavaScript does:
+
+```bash
+node --test scripts/pages.test.mjs
+```
+
+It covers public pages and 404s, who may open what, refused tokens, escaping of user text,
+lessons and quizzes not leaking answers, and the register, login, forgot-password and course
+(with cover upload) forms. Run the two suites one after the other, not together: they share
+the login rate limit, and wait up to a minute when it is used up.
 
 ### Smoke scripts
 

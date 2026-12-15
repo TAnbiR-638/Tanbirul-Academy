@@ -20,6 +20,13 @@ const userBrief = (user) =>
       }
     : null;
 
+/** A course owner or blog author as anyone may see them: no email address. */
+const publicProfile = (user) => {
+  if (!user) return null;
+  const { email, ...profile } = userBrief(user);
+  return profile;
+};
+
 const lessonSummary = (lesson) => ({
   id: lesson.documentId,
   title: lesson.title,
@@ -42,8 +49,10 @@ const courseSummary = (course) => ({
   title: course.title,
   slug: course.slug,
   description: course.description ?? '',
-  coverImageUrl: course.coverImageUrl ?? null,
-  owner: userBrief(course.owner),
+  // An uploaded cover wins over a pasted link.
+  coverImageUrl: course.coverImage?.url ?? course.coverImageUrl ?? null,
+  hasUploadedCover: Boolean(course.coverImage),
+  owner: publicProfile(course.owner),
   lessonCount: course.lessons?.length ?? 0,
   hasQuiz: Boolean(course.quiz),
   enrollmentCount: course.enrollments?.length ?? 0,
@@ -56,7 +65,7 @@ const courseDetail = (course) => ({
 
 const typeOf = (question) => (question?.type === 'written' ? 'written' : 'mcq');
 
-/** Quiz shape for a student: options are listed, the answer key is not. */
+/** Quiz shape for a student: options are listed, the answer key and explanations are not. */
 const quizForStudent = (quiz) => ({
   id: quiz.documentId,
   title: quiz.title,
@@ -81,6 +90,7 @@ const quizForStaff = (quiz) => ({
     options: typeOf(question) === 'mcq' ? (question.options ?? []) : [],
     correctIndex: typeOf(question) === 'mcq' ? question.correctIndex : null,
     modelAnswer: question.modelAnswer ?? null,
+    explanation: question.explanation ?? null,
   })),
 });
 
@@ -93,6 +103,7 @@ const reviewRows = (answers) =>
     ...row,
     type: row.type === 'written' ? 'written' : 'mcq',
     answerText: row.answerText ?? null,
+    explanation: row.explanation ?? null,
     feedback: row.feedback ?? '',
   }));
 
@@ -128,7 +139,7 @@ const blogPostSummary = (post) => ({
   coverImageUrl: post.coverImageUrl ?? null,
   status: post.status,
   publishedDate: post.publishedDate ?? null,
-  author: userBrief(post.author),
+  author: publicProfile(post.author),
 });
 
 const blogPostDetail = (post) => ({

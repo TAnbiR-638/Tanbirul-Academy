@@ -37,6 +37,7 @@ const COMMON_AUTHENTICATED_ACTIONS = [
 const MANAGE_COURSE_ACTIONS = [
   'api::course.course.create',
   'api::course.course.update',
+  'api::course.course.uploadCover',
   'api::course.course.delete',
   'api::course.course.mine',
   'api::lesson.lesson.findOne',

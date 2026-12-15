@@ -1,9 +1,9 @@
 'use strict';
 
+const { createAccount } = require('../../../utils/create-account');
 const { userBrief } = require('../../../utils/dto');
+const { accountProblem } = require('../../../utils/account-rules');
 const { SELF_SIGNUP_ROLES, ROLE_NAMES } = require('../../../rbac/roles');
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : '');
 
@@ -21,11 +21,10 @@ module.exports = {
     const email = trimmed(body.email).toLowerCase();
     const password = typeof body.password === 'string' ? body.password : '';
     const requestedRole = trimmed(body.role);
-    const username = trimmed(body.username) || email.split('@')[0];
+    const username = trimmed(body.username);
 
-    if (!fullName) return ctx.badRequest('Your name is required');
-    if (!EMAIL_PATTERN.test(email)) return ctx.badRequest('Enter a valid email address');
-    if (password.length < 8) return ctx.badRequest('Password must be at least 8 characters');
+    const problem = accountProblem({ fullName, email, password, username });
+    if (problem) return ctx.badRequest(problem);
 
     if (!SELF_SIGNUP_ROLES.includes(requestedRole)) {
       return ctx.badRequest(
@@ -33,34 +32,14 @@ module.exports = {
       );
     }
 
-    const userQuery = strapi.db.query('plugin::users-permissions.user');
-
-    const [emailTaken, usernameTaken] = await Promise.all([
-      userQuery.findOne({ where: { email } }),
-      userQuery.findOne({ where: { username } }),
-    ]);
-
-    if (emailTaken) return ctx.badRequest('An account with that email already exists');
-
     const role = await strapi.db
       .query('plugin::users-permissions.role')
       .findOne({ where: { type: requestedRole } });
 
     if (!role) return ctx.internalServerError('Roles are not set up yet');
 
-    // `user.add` hashes the password with the plugin's own bcrypt settings, so
-    // no password ever reaches the database in plain text.
-    const user = await strapi.plugin('users-permissions').service('user').add({
-      // Keep usernames unique without failing the sign-up over a display detail.
-      username: usernameTaken ? `${username}-${Date.now().toString().slice(-4)}` : username,
-      email,
-      password,
-      fullName,
-      provider: 'local',
-      confirmed: true,
-      blocked: false,
-      role: role.id,
-    });
+    const user = await createAccount(strapi, { fullName, email, password, username, role });
+    if (!user) return ctx.badRequest('An account with that email already exists');
 
     const jwt = strapi.plugin('users-permissions').service('jwt').issue({ id: user.id });
 

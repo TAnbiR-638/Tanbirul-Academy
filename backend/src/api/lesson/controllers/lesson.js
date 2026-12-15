@@ -11,6 +11,16 @@ const COURSE_UID = 'api::course.course';
 
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : undefined);
 
+/** Students get this as a link, so only web addresses are accepted. */
+const isWebUrl = (value) => {
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
+const BAD_VIDEO_URL = 'The video link must start with http:// or https://';
+
 /** Loads the lesson together with its course + owner, which every check needs. */
 const loadLesson = (strapi, documentId) =>
   strapi.documents(UID).findOne({ documentId, populate: POPULATE.LESSON_DETAIL });
@@ -44,8 +54,9 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
     const user = ctx.state.user;
     const { courseId, title, content, videoUrl, order } = ctx.request.body ?? {};
 
-    if (!courseId) return ctx.badRequest('courseId is required');
+    if (!courseId || typeof courseId !== 'string') return ctx.badRequest('courseId is required');
     if (!trimmed(title)) return ctx.badRequest('A lesson title is required');
+    if (trimmed(videoUrl) && !isWebUrl(trimmed(videoUrl))) return ctx.badRequest(BAD_VIDEO_URL);
 
     const course = await strapi.documents(COURSE_UID).findOne({
       documentId: courseId,
@@ -89,6 +100,8 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
 
     const { title, content, videoUrl, order } = ctx.request.body ?? {};
     const data = {};
+
+    if (trimmed(videoUrl) && !isWebUrl(trimmed(videoUrl))) return ctx.badRequest(BAD_VIDEO_URL);
 
     if (trimmed(title)) data.title = trimmed(title);
     if (content !== undefined) data.content = trimmed(content) ?? '';

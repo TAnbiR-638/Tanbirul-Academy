@@ -25,6 +25,9 @@
     },
     "modelAnswer": {
       "type": "text"
+    },
+    "explanation": {
+      "type": "text"
     }
   }
 }

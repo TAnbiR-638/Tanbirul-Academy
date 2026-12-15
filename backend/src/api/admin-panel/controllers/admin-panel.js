@@ -1,6 +1,9 @@
 'use strict';
 
 const { ROLES, ALL_ROLES, ROLE_NAMES } = require('../../../rbac/roles');
+const { accountProblem } = require('../../../utils/account-rules');
+const { createAccount } = require('../../../utils/create-account');
+const { isDbId } = require('../../../utils/db-id');
 const { userBrief } = require('../../../utils/dto');
 
 const USER_UID = 'plugin::users-permissions.user';
@@ -8,7 +11,6 @@ const ROLE_UID = 'plugin::users-permissions.role';
 
 const userQuery = () => strapi.db.query(USER_UID);
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : '');
 
 /**
@@ -97,33 +99,17 @@ module.exports = {
     const password = typeof body.password === 'string' ? body.password : '';
     const roleType = trimmed(body.role);
 
-    if (!fullName) return ctx.badRequest('A name is required');
-    if (!EMAIL_PATTERN.test(email)) return ctx.badRequest('Enter a valid email address');
-    if (password.length < 8) return ctx.badRequest('Password must be at least 8 characters');
+    const problem = accountProblem({ fullName, email, password });
+    if (problem) return ctx.badRequest(problem);
     if (!ALL_ROLES.includes(roleType)) {
       return ctx.badRequest(`role must be one of: ${ALL_ROLES.join(', ')}`);
-    }
-
-    if (await userQuery().findOne({ where: { email } })) {
-      return ctx.badRequest('An account with that email already exists');
     }
 
     const role = await strapi.db.query(ROLE_UID).findOne({ where: { type: roleType } });
     if (!role) return ctx.internalServerError('Roles are not set up yet');
 
-    const baseUsername = email.split('@')[0];
-    const usernameTaken = await userQuery().findOne({ where: { username: baseUsername } });
-
-    const user = await strapi.plugin('users-permissions').service('user').add({
-      username: usernameTaken ? `${baseUsername}-${Date.now().toString().slice(-4)}` : baseUsername,
-      email,
-      password,
-      fullName,
-      provider: 'local',
-      confirmed: true,
-      blocked: false,
-      role: role.id,
-    });
+    const user = await createAccount(strapi, { fullName, email, password, role });
+    if (!user) return ctx.badRequest('An account with that email already exists');
 
     ctx.status = 201;
     return {
@@ -146,7 +132,7 @@ module.exports = {
     const targetId = Number(ctx.params.id);
     const nextRole = ctx.request.body?.role;
 
-    if (!Number.isInteger(targetId)) return ctx.badRequest('Invalid user id');
+    if (!isDbId(targetId)) return ctx.badRequest('Invalid user id');
     if (!ALL_ROLES.includes(nextRole)) {
       return ctx.badRequest(`role must be one of: ${ALL_ROLES.join(', ')}`);
     }
@@ -184,7 +170,7 @@ module.exports = {
     const actingAdmin = ctx.state.user;
     const targetId = Number(ctx.params.id);
 
-    if (!Number.isInteger(targetId)) return ctx.badRequest('Invalid user id');
+    if (!isDbId(targetId)) return ctx.badRequest('Invalid user id');
     if (targetId === actingAdmin.id) return ctx.badRequest('You cannot delete your own account');
 
     const target = await userQuery().findOne({ where: { id: targetId }, populate: { role: true } });

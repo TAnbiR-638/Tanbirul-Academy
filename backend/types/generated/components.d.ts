@@ -14,6 +14,7 @@ export interface QuizQuestion extends Struct.ComponentSchema {
         },
         number
       >;
+    explanation: Schema.Attribute.Text;
     modelAnswer: Schema.Attribute.Text;
     options: Schema.Attribute.JSON;
     prompt: Schema.Attribute.Text & Schema.Attribute.Required;

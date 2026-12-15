@@ -1,6 +1,9 @@
+const { MAX_UPLOAD_BYTES } = require('../src/utils/image-upload');
+
 module.exports = ({ env }) => [
   'strapi::logger',
   'strapi::errors',
+  { name: 'global::visitor-ip', config: { secret: env('PROXY_SECRET', '') } },
   {
     name: 'strapi::security',
     config: {
@@ -26,7 +29,12 @@ module.exports = ({ env }) => [
   },
   'strapi::poweredBy',
   'strapi::query',
-  'strapi::body',
+  {
+    name: 'strapi::body',
+    // Storage limit: anything larger is refused with 413 (Strapi allows 200 MB).
+    config: { formidable: { maxFileSize: MAX_UPLOAD_BYTES } },
+  },
+  'global::reject-null-bytes',
   'strapi::session',
   'strapi::favicon',
   'strapi::public',

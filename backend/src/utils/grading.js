@@ -55,6 +55,7 @@ const gradeSubmission = (questions, submitted) =>
       options: question.options ?? [],
       selectedIndex,
       correctIndex: question.correctIndex,
+      explanation: question.explanation ?? null,
       answerText: null,
       isCorrect: selectedIndex !== null && selectedIndex === question.correctIndex,
       feedback: '',

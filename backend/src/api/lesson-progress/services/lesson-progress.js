@@ -44,7 +44,9 @@ module.exports = factories.createCoreService(UID, ({ strapi }) => ({
   },
 
   /** completed count + total -> the shape the frontend renders. */
-  summarise(completedLessonIds, total) {
+  summarise(lessonIds, total) {
+    // A lesson counts once, even if older data holds two rows for it.
+    const completedLessonIds = [...new Set(lessonIds)];
     const completed = completedLessonIds.length;
     return {
       completed,

@@ -29,7 +29,10 @@ export const getSession = cache(async (): Promise<SessionUser | null> => {
 /** Page-level guard: any signed-in user. */
 export async function requireUser(): Promise<SessionUser> {
   const user = await getSession();
-  if (!user) redirect('/login');
+  // The middleware only lets signed-out visitors through, so the visitor has a
+  // cookie the backend refuses. `expired` makes the middleware drop it - a plain
+  // /login would bounce them straight back here, forever.
+  if (!user) redirect('/login?expired=1');
   return user;
 }
 

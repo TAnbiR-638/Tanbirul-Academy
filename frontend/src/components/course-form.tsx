@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 
 import { createCourseAction, updateCourseAction } from '@/actions/courses';
 import type { CourseDetail } from '@/lib/types';
+import { CoverField } from './cover-field';
 import { Alert, Field } from './ui';
 import { SubmitButton } from './submit-button';
 
@@ -42,20 +43,7 @@ export function CourseForm({ course }: { course?: CourseDetail }) {
         />
       </Field>
 
-      <Field
-        label="Cover image URL"
-        htmlFor="coverImageUrl"
-        hint="Optional. Paste a link to an image; leave empty for a plain cover."
-      >
-        <input
-          id="coverImageUrl"
-          name="coverImageUrl"
-          type="url"
-          className="field"
-          defaultValue={course?.coverImageUrl ?? ''}
-          placeholder="https://…"
-        />
-      </Field>
+      <CoverField course={course} state={state} />
 
       {state ? <Alert tone={state.ok ? 'success' : 'error'}>{state.message}</Alert> : null}
 

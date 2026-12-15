@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import { listPublishedPosts } from '@/lib/data';
 import { formatDate } from '@/lib/format';
@@ -17,6 +18,8 @@ export default async function BlogPage({
   const page = Math.max(1, Number(pageParam) || 1);
 
   const { data: posts, meta } = await listPublishedPosts({ page });
+  // Past the end (an old link, or items were deleted): go to the last page instead.
+  if (meta.pageCount > 0 && page > meta.pageCount) redirect(`/blog?page=${meta.pageCount}`);
 
   return (
     <div>

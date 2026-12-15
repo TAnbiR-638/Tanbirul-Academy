@@ -3,6 +3,7 @@
 const { factories } = require('@strapi/strapi');
 
 const POPULATE = require('../../../utils/populate');
+const { withUserLock } = require('../../../utils/row-lock');
 
 const UID = 'api::lesson-progress.lesson-progress';
 const LESSON_UID = 'api::lesson.lesson';
@@ -17,7 +18,7 @@ const LESSON_UID = 'api::lesson.lesson';
  */
 const loadLessonForStudent = async (strapi, ctx) => {
   const lessonId = ctx.request.body?.lessonId;
-  if (!lessonId) {
+  if (!lessonId || typeof lessonId !== 'string') {
     ctx.badRequest('lessonId is required');
     return { denied: true };
   }
@@ -59,12 +60,13 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
 
     const user = ctx.state.user;
 
-    const [existing] = await strapi.documents(UID).findMany({
-      filters: { student: { id: user.id }, lesson: { documentId: lesson.documentId } },
-      limit: 1,
-    });
+    await withUserLock(strapi, user.id, async () => {
+      const [existing] = await strapi.documents(UID).findMany({
+        filters: { student: { id: user.id }, lesson: { documentId: lesson.documentId } },
+        limit: 1,
+      });
+      if (existing) return;
 
-    if (!existing) {
       await strapi.documents(UID).create({
         data: {
           student: user.id,
@@ -75,7 +77,7 @@ module.exports = factories.createCoreController(UID, ({ strapi }) => ({
           completedAt: new Date().toISOString(),
         },
       });
-    }
+    });
 
     const progress = await strapi.service(UID).progressFor(user.id, course);
     return { data: { lessonId: lesson.documentId, completed: true, progress } };

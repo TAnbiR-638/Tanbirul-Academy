@@ -8,6 +8,9 @@ export type SessionUser = {
   role: Role | null;
 };
 
+/** A course owner or blog author. The public API never includes their email. */
+export type PublicProfile = Omit<SessionUser, 'email'>;
+
 export type Paginated<T> = {
   data: T[];
   meta: { page: number; pageSize: number; total: number; pageCount: number };
@@ -19,7 +22,8 @@ export type CourseSummary = {
   slug: string;
   description: string;
   coverImageUrl: string | null;
-  owner: SessionUser | null;
+  hasUploadedCover: boolean;
+  owner: PublicProfile | null;
   lessonCount: number;
   hasQuiz: boolean;
   enrollmentCount: number;
@@ -99,6 +103,7 @@ export type QuizQuestionForStudent = {
 export type QuizQuestionForStaff = QuizQuestionForStudent & {
   correctIndex: number | null;
   modelAnswer: string | null;
+  explanation: string | null;
 };
 
 export type QuizForStudent = {
@@ -123,6 +128,8 @@ export type GradedAnswer = {
   answerText: string | null;
   isCorrect: boolean | null;
   feedback: string;
+  /** MCQ only: why the correct option is correct. */
+  explanation: string | null;
 };
 
 export type QuizResult = {
@@ -156,7 +163,7 @@ export type BlogPostSummary = {
   coverImageUrl: string | null;
   status: BlogStatus;
   publishedDate: string | null;
-  author: SessionUser | null;
+  author: PublicProfile | null;
 };
 
 export type BlogPostDetail = BlogPostSummary & { body: string };

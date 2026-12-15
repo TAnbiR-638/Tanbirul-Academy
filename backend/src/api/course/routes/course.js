@@ -29,6 +29,12 @@ module.exports = {
     { method: 'PUT', path: '/courses/:idOrSlug', handler: 'course.update', config: { policies: staffOnly } },
     { method: 'DELETE', path: '/courses/:idOrSlug', handler: 'course.delete', config: { policies: staffOnly } },
     {
+      method: 'POST',
+      path: '/courses/:idOrSlug/cover',
+      handler: 'course.uploadCover',
+      config: { policies: staffOnly },
+    },
+    {
       method: 'GET',
       path: '/courses/:idOrSlug/progress',
       handler: 'course.studentProgress',

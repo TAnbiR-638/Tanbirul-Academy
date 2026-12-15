@@ -21,16 +21,24 @@ const RUN = Date.now().toString(36);
 const PASSWORD = 'TestPass123';
 
 // ------------------------------------------------------------------ helpers --
-async function api(method, path, { token, body } = {}) {
-  const response = await fetch(API + path, {
+// Strapi allows 10 logins a minute. The suite waits for a free slot instead of
+// failing, except where the limit itself is under test (`wait: false`).
+async function api(method, path, { token, body, headers = {}, wait = true } = {}) {
+  const request = {
     method,
     headers: {
       Accept: 'application/json',
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  };
+  let response = await fetch(API + path, request);
+  for (let i = 0; wait && response.status === 429 && i < 15; i++) {
+    await new Promise((r) => setTimeout(r, 5000));
+    response = await fetch(API + path, request);
+  }
   const text = await response.text();
   let json = null;
   try {
@@ -104,6 +112,23 @@ async function makeLesson(token, courseId, title, extra = {}) {
   expectStatus(res, 201, `create lesson ${title}`);
   return res.body.data;
 }
+
+/** Uploads bytes as a course cover, with whatever name/type the client claims. */
+async function uploadCover(token, courseId, bytes, name = 'cover.png', type = 'image/png') {
+  const form = new FormData();
+  form.append('files', new Blob([bytes], { type }), name);
+  const response = await fetch(`${API}/courses/${courseId}/cover`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+  return { status: response.status, body: await response.json().catch(() => null) };
+}
+// A valid 1x1 image.
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64'
+);
 
 // ===================================================== 1. authentication ======
 describe('1. Authentication', () => {
@@ -345,12 +370,70 @@ describe('3. Course management', () => {
     expectStatus(await api('PUT', `/courses/${assigned.id}`, { token: A.inst2.token, body: { description: 'mine now' } }), 200);
   });
 
+  test('public responses name the course owner and blog author without their email', async () => {
+    const course = await makeCourse(A.inst.token, 'Public owner');
+    const post = await api('POST', '/blog-posts', {
+      token: A.cm.token,
+      body: { title: `Public author ${RUN}`, body: 'Body', status: 'published' },
+    });
+    expectStatus(post, 201);
+    created.posts.push(post.body.data.id);
+
+    const detail = await api('GET', `/courses/${course.slug}`);
+    assert.equal(detail.body.data.owner.id, A.inst.id, 'owner still named');
+    const article = await api('GET', `/blog-posts/${post.body.data.slug}`);
+    assert.equal(article.body.data.author.id, A.cm.id, 'author still named');
+
+    for (const res of [detail, article, await api('GET', '/courses?pageSize=50'), await api('GET', '/blog-posts')]) {
+      expectStatus(res, 200);
+      const raw = JSON.stringify(res.body);
+      assert.ok(!raw.includes('"email"') && !raw.includes('@test.tanbirul.local'), 'no email address');
+    }
+  });
+
   test('"my courses" for staff: an Instructor sees only their own, a CM sees every course', async () => {
     await makeCourse(A.inst2.token, 'Inst2 library');
     const inst = await api('GET', '/courses/mine', { token: A.inst.token });
     assert.ok(inst.body.data.every((c) => c.owner?.id === A.inst.id));
     const cm = await api('GET', '/courses/mine', { token: A.cm.token });
     assert.ok(cm.body.data.some((c) => c.owner?.id === A.inst2.id));
+  });
+
+  test('cover upload: owner only, real PNG/JPG/WebP only, 2 MB limit, old files are deleted', async () => {
+    const fileStatus = async (url) => (await fetch(new URL(url, API))).status;
+    const course = await makeCourse(A.inst.token, 'Cover');
+
+    expectStatus(await uploadCover(null, course.id, PNG), 403, 'anonymous');
+    expectStatus(await uploadCover(A.stu.token, course.id, PNG), 403, 'student');
+    expectStatus(await uploadCover(A.inst2.token, course.id, PNG), 403, 'other instructor');
+    expectStatus(await uploadCover(A.inst.token, course.id, Buffer.from('<svg onload="x"/>')), 400, 'fake PNG');
+    const tooBig = Buffer.concat([PNG, Buffer.alloc(2 * 1024 * 1024)]);
+    expectStatus(await uploadCover(A.inst.token, course.id, tooBig), 413, 'over 2 MB');
+
+    const first = await uploadCover(A.inst.token, course.id, PNG);
+    expectStatus(first, 200, 'owner');
+    const firstUrl = first.body.data.coverImageUrl;
+    assert.equal(first.body.data.hasUploadedCover, true);
+    assert.equal(await fileStatus(firstUrl), 200, 'file is served');
+    assert.equal((await api('GET', `/courses/${course.slug}`)).body.data.coverImageUrl, firstUrl, 'public page shows it');
+
+    await api('PUT', `/courses/${course.id}`, { token: A.inst.token, body: { description: 'edited' } });
+    assert.equal(await fileStatus(firstUrl), 200, 'editing other fields keeps the cover');
+
+    const second = await uploadCover(A.cm.token, course.id, PNG);
+    expectStatus(second, 200, 'content manager');
+    const secondUrl = second.body.data.coverImageUrl;
+    assert.notEqual(secondUrl, firstUrl);
+    assert.equal(await fileStatus(firstUrl), 404, 'replaced file deleted');
+
+    const link = 'https://example.com/cover.png';
+    const linked = await api('PUT', `/courses/${course.id}`, { token: A.inst.token, body: { coverImageUrl: link } });
+    assert.deepEqual([linked.body.data.coverImageUrl, linked.body.data.hasUploadedCover], [link, false]);
+    assert.equal(await fileStatus(secondUrl), 404, 'file deleted when a link replaces it');
+
+    const third = await uploadCover(A.inst.token, course.id, PNG);
+    expectStatus(await api('DELETE', `/courses/${course.id}`, { token: A.inst.token }), 200);
+    assert.equal(await fileStatus(third.body.data.coverImageUrl), 404, 'file deleted with the course');
   });
 
   test('deleting a course removes its lessons, quiz, enrollments and progress', async () => {
@@ -560,6 +643,36 @@ describe('6. Quiz with auto-grading (+ written answers)', () => {
     expectStatus(await api('POST', `/courses/${course.id}/quiz/submit`, { token: A.stu.token, body: { answers: 'all of them' } }), 400, 'answers not an array');
   });
 
+  test('MCQ explanation: saved for staff, hidden before submitting, shown in the review', async () => {
+    const own = await makeCourse(A.inst.token, 'Explained');
+    await api('POST', '/enrollments', { token: A.stu.token, body: { courseId: own.id } });
+    const put = (explanation) =>
+      api('PUT', `/courses/${own.id}/quiz`, {
+        token: A.inst.token,
+        body: {
+          questions: [
+            { prompt: '2+2', options: ['3', '4'], correctIndex: 1, explanation },
+            { prompt: '1+1', options: ['2', '3'], correctIndex: 0 },
+          ],
+        },
+      });
+
+    expectStatus(await put('x'.repeat(2001)), 400, 'explanation too long');
+    const saved = await put('  Two pairs make four.  ');
+    expectStatus(saved, 200);
+    assert.deepEqual(saved.body.data.questions.map((q) => q.explanation), ['Two pairs make four.', null]);
+
+    const unsubmitted = await api('GET', `/courses/${own.id}/quiz`, { token: A.stu.token });
+    expectStatus(unsubmitted, 200);
+    assert.ok(!/explanation|Two pairs/.test(JSON.stringify(unsubmitted.body)), 'hidden before submitting');
+
+    const sub = await api('POST', `/courses/${own.id}/quiz/submit`, { token: A.stu.token, body: { answers: [0, 0] } });
+    assert.deepEqual(sub.body.data.review.map((r) => r.explanation), ['Two pairs make four.', null]);
+
+    const mine = await api('GET', '/quiz-attempts/me', { token: A.stu.token });
+    assert.equal(mine.body.data.find((a) => a.id === sub.body.data.id).review[0].explanation, 'Two pairs make four.');
+  });
+
   test('a student cannot forge a score: extra fields are ignored', async () => {
     const res = await api('POST', `/courses/${course.id}/quiz/submit`, {
       token: A.stu.token,
@@ -754,14 +867,275 @@ describe('8. Admin panel', () => {
   });
 });
 
-// ======================================== 9. brute-force protection (last) ===
-describe('9. Login rate limit', () => {
+// ================================================= 9. corner cases ============
+describe('9. Corner cases', () => {
+  const times = (n, work) => Promise.all(Array.from({ length: n }, work));
+  let course;
+  let lesson;
+  before(async () => {
+    course = await makeCourse(A.inst.token, 'Corner');
+    lesson = await makeLesson(A.inst.token, course.id, 'Corner lesson');
+    await api('POST', '/enrollments', { token: A.stu.token, body: { courseId: course.id } });
+  });
+
+  test('a course can only be handed to an existing staff member; a bad owner does not crash the server', async () => {
+    for (const ownerId of ['abc', -1, 1.5, 99999999, 99999999999999, {}, A.stu.id]) {
+      const res = await api('POST', '/courses', { token: A.admin.token, body: { title: `Bad owner ${RUN}`, ownerId } });
+      expectStatus(res, 400, `create ownerId=${JSON.stringify(ownerId)}`);
+      expectStatus(await api('PUT', `/courses/${course.id}`, { token: A.admin.token, body: { ownerId } }), 400, 'update');
+    }
+    expectStatus(await api('GET', '/courses'), 200, 'server still up');
+    assert.equal((await api('GET', `/courses/${course.id}`)).body.data.owner.id, A.inst.id, 'owner unchanged');
+  });
+
+  test('NUL characters are refused everywhere instead of breaking the database', async () => {
+    const bad = 'a\u0000b';
+    const requests = [
+      ['POST', '/courses', A.inst.token, { title: bad }],
+      ['POST', '/lessons', A.inst.token, { courseId: course.id, title: 'Fine', content: bad }],
+      ['PUT', `/courses/${course.id}/quiz`, A.inst.token, { questions: [{ prompt: 'Q', options: ['a', bad], correctIndex: 0 }] }],
+      ['POST', `/courses/${course.id}/quiz/submit`, A.stu.token, { answers: [bad] }],
+      ['POST', '/blog-posts', A.cm.token, { title: 'Fine title', body: bad }],
+      ['POST', '/account/register', undefined, { fullName: bad, email: email('nul'), password: PASSWORD, role: 'student' }],
+      ['GET', '/courses/%00', undefined, undefined],
+      ['GET', '/courses?q=%00', undefined, undefined],
+    ];
+    for (const [method, path, token, body] of requests) expectStatus(await api(method, path, { token, body }), 400, `${method} ${path}`);
+    expectStatus(await api('GET', '/courses'), 200, 'server still up');
+  });
+
+  test('malformed bodies are a 400, never a 500', async () => {
+    const response = await fetch(`${API}/courses`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${A.inst.token}` },
+      body: '{"title":',
+    });
+    assert.equal(response.status, 400);
+    for (const body of [[], {}, { title: null }, { title: 42 }, { title: ['x'] }]) {
+      expectStatus(await api('POST', '/courses', { token: A.inst.token, body }), 400, JSON.stringify(body));
+    }
+  });
+
+  test('ids must be plain strings: a filter object cannot match some other record', async () => {
+    const any = { $ne: null };
+    expectStatus(await api('POST', '/enrollments', { token: A.stu2.token, body: { courseId: any } }), 400);
+    expectStatus(await api('POST', '/lesson-progresses/complete', { token: A.stu.token, body: { lessonId: any } }), 400);
+    expectStatus(await api('POST', '/lessons', { token: A.admin.token, body: { courseId: any, title: 'Anywhere' } }), 400);
+  });
+
+  test('paging and search accept any query string', async () => {
+    for (const query of ['page=0', 'page=-3', 'page=abc', 'page=1.5', 'page=1e30', 'pageSize=0', 'pageSize=2.5', 'pageSize=9999', 'q=%25', 'q=%27', 'q=a&q=b', 'q[$ne]=x']) {
+      for (const path of ['/courses', '/blog-posts']) {
+        const res = await api('GET', `${path}?${query}`);
+        expectStatus(res, 200, `${path}?${query}`);
+        assert.ok(Number.isInteger(res.body.meta.page) && res.body.meta.page >= 1, query);
+        assert.ok(res.body.meta.pageSize >= 1 && res.body.meta.pageSize <= 50, query);
+      }
+    }
+    const none = await api('GET', `/courses?q=nothing-matches-${RUN}`);
+    assert.deepEqual([none.body.data.length, none.body.meta.total], [0, 0]);
+    const first = await api('GET', '/courses?pageSize=1&page=1');
+    const second = await api('GET', '/courses?pageSize=1&page=2');
+    assert.notEqual(first.body.data[0].id, second.body.data[0].id, 'pages do not overlap');
+  });
+
+  test('length limits: the maximum is accepted, one more is refused', async () => {
+    const pad = (n) => RUN.padEnd(n, 'x');
+    await makeCourse(A.inst.token, 'x'.repeat(120 - RUN.length - 1));
+    expectStatus(await api('POST', '/courses', { token: A.inst.token, body: { title: pad(121) } }), 400, 'course title 121');
+    await makeLesson(A.inst.token, course.id, pad(160));
+    expectStatus(await api('POST', '/lessons', { token: A.inst.token, body: { courseId: course.id, title: pad(161) } }), 400, 'lesson title 161');
+    expectStatus(await api('POST', '/blog-posts', { token: A.cm.token, body: { title: pad(161), body: 'b' } }), 400, 'post title 161');
+    expectStatus(await api('POST', '/blog-posts', { token: A.cm.token, body: { title: 'Fine title', body: 'b', excerpt: 'x'.repeat(301) } }), 400, 'excerpt 301');
+    expectStatus(await api('POST', '/courses', { token: A.inst.token, body: { title: 'Fine title', coverImageUrl: `https://e.com/${'a'.repeat(300)}` } }), 400, 'cover link');
+  });
+
+  test('titles: "Mine" does not collide with a route, non-Latin and markup titles survive as typed', async () => {
+    const mine = (await api('POST', '/courses', { token: A.inst.token, body: { title: 'Mine' } })).body.data;
+    created.courses.push(mine.id);
+    expectStatus(await api('GET', `/courses/${mine.slug}`), 200, 'reachable by its slug');
+
+    for (const title of [`বাংলা কোর্স ${RUN}`, `<script>alert(1)</script> ${RUN}`, `Emoji 🎓 & "quotes" ${RUN}`]) {
+      const res = await api('POST', '/courses', { token: A.inst.token, body: { title } });
+      expectStatus(res, 201, title);
+      created.courses.push(res.body.data.id);
+      assert.equal((await api('GET', `/courses/${res.body.data.slug}`)).body.data.title, title);
+    }
+    const a = (await api('POST', '/courses', { token: A.inst.token, body: { title: 'বাংলা' } })).body.data;
+    const b = (await api('POST', '/courses', { token: A.inst.token, body: { title: 'গণিত' } })).body.data;
+    created.courses.push(a.id, b.id);
+    assert.ok(a.slug && b.slug && a.slug !== b.slug, 'titles without Latin letters still get distinct slugs');
+  });
+
+  test('lessons: order stays in range, only web links are accepted as video', async () => {
+    const post = (extra) => api('POST', '/lessons', { token: A.inst.token, body: { courseId: course.id, title: 'Order', ...extra } });
+    for (const order of [1.5, 1e12]) expectStatus(await post({ order }), 400, `order ${order}`);
+    for (const order of [-1, 0, 'abc', null]) expectStatus(await post({ order }), 201, `order ${order} falls back to the end`);
+    for (const videoUrl of ['javascript:alert(1)', 'data:text/html,x', 'not a link']) {
+      expectStatus(await post({ videoUrl }), 400, videoUrl);
+      expectStatus(await api('PUT', `/lessons/${lesson.id}`, { token: A.inst.token, body: { videoUrl } }), 400, `update ${videoUrl}`);
+    }
+  });
+
+  test('double clicks: simultaneous enroll / complete requests store exactly one row', async () => {
+    const own = await makeCourse(A.inst.token, 'Race');
+    const first = await makeLesson(A.inst.token, own.id, 'Race one');
+    await makeLesson(A.inst.token, own.id, 'Race two');
+
+    const enrolls = await times(8, () => api('POST', '/enrollments', { token: A.stu.token, body: { courseId: own.id } }));
+    assert.deepEqual(enrolls.map((r) => r.status).sort(), [200, 200, 200, 200, 200, 200, 200, 201]);
+    const report = async () => (await api('GET', `/courses/${own.id}/progress`, { token: A.inst.token })).body.data.students;
+    assert.equal((await report()).length, 1, 'student listed once');
+
+    const completes = await times(8, () => api('POST', '/lesson-progresses/complete', { token: A.stu.token, body: { lessonId: first.id } }));
+    assert.ok(completes.every((r) => r.status === 200));
+    const p = (await api('GET', `/courses/${own.id}/my-progress`, { token: A.stu.token })).body.data.progress;
+    assert.deepEqual([p.completed, p.total, p.percentage], [1, 2, 50]);
+
+    const undone = await api('POST', '/lesson-progresses/uncomplete', { token: A.stu.token, body: { lessonId: first.id } });
+    assert.equal(undone.body.data.progress.completed, 0);
+    expectStatus(await api('POST', '/lesson-progresses/uncomplete', { token: A.stu.token, body: { lessonId: first.id } }), 200, 'undo twice');
+  });
+
+  test('double-submitted sign-up makes one account; the same name at two domains makes two', async () => {
+    const body = { fullName: 'Race', email: email('race'), password: PASSWORD, role: 'student' };
+    const results = await times(5, () => api('POST', '/account/register', { body }));
+    for (const r of results) if (r.status === 201) created.users.push(r.body.user);
+    assert.deepEqual(results.map((r) => r.status).sort(), [201, 400, 400, 400, 400]);
+
+    const twin = await api('POST', '/account/register', { body: { ...body, email: `race.${RUN}@other.tanbirul.local` } });
+    expectStatus(twin, 201);
+    created.users.push(twin.body.user);
+    assert.notEqual(twin.body.user.username, results.find((r) => r.status === 201).body.user.username);
+  });
+
+  test('sign-up: email case is ignored, limits apply, a username cannot pose as an email', async () => {
+    const reg = (extra) => api('POST', '/account/register', { body: { fullName: 'Edge', email: email('edge'), password: PASSWORD, role: 'student', ...extra } });
+    expectStatus(await reg({ email: A.stu.email.toUpperCase() }), 400, 'same email in capitals');
+    expectStatus(await reg({ username: A.stu.email }), 400, "somebody else's email as username");
+    expectStatus(await reg({ fullName: 'n'.repeat(101) }), 400, 'long name');
+    expectStatus(await reg({ email: `${'e'.repeat(250)}@x.io` }), 400, 'long email');
+    expectStatus(await reg({ password: 'p'.repeat(73) }), 400, 'over 72 bytes');
+    expectStatus(await reg({ password: '1234567' }), 400, '7 characters');
+    const ok = await reg({ password: '12345678' });
+    expectStatus(ok, 201, '8 characters');
+    created.users.push(ok.body.user);
+    expectStatus(await api('POST', '/auth/reset-password', { body: { code: 'wrong', password: PASSWORD, passwordConfirmation: PASSWORD } }), 400, 'wrong reset code');
+    expectStatus(await api('POST', '/auth/forgot-password', { body: { email: email('nobody') } }), 200, 'unknown email is not revealed');
+  });
+
+  test('a deleted user\'s token stops working at once', async () => {
+    const u = await signUp('ghost', 'instructor');
+    expectStatus(await api('DELETE', `/admin-panel/users/${u.id}`, { token: A.admin.token }), 200);
+    expectStatus(await api('GET', '/account/me', { token: u.token }), 401);
+    expectStatus(await api('POST', '/courses', { token: u.token, body: { title: `Ghost ${RUN}` } }), 401);
+    expectStatus(await api('DELETE', `/admin-panel/users/${u.id}`, { token: A.admin.token }), 404, 'deleted twice');
+  });
+
+  test('admin panel refuses impossible user ids', async () => {
+    for (const id of ['abc', '0', '-1', '1.5', '99999999999999']) {
+      expectStatus(await api('DELETE', `/admin-panel/users/${id}`, { token: A.admin.token }), 400, `delete ${id}`);
+      expectStatus(await api('PUT', `/admin-panel/users/${id}/role`, { token: A.admin.token, body: { role: 'student' } }), 400, `role ${id}`);
+    }
+  });
+
+  test('quiz: ambiguous keys refused, odd answers are wrong but never an error', async () => {
+    const put = (question, extra = {}) =>
+      api('PUT', `/courses/${course.id}/quiz`, { token: A.inst.token, body: { questions: [{ prompt: 'Q', options: ['a', 'b'], correctIndex: 0, ...question }], ...extra } });
+    for (const correctIndex of [null, undefined, '', '0', 0.5, -1, 2]) expectStatus(await put({ correctIndex }), 400, `correctIndex ${correctIndex}`);
+    expectStatus(await put({ options: ['same', ' same '] }), 400, 'identical options');
+    expectStatus(await api('PUT', `/courses/${course.id}/quiz`, { token: A.inst.token, body: { questions: [null] } }), 400, 'null question');
+    assert.equal((await put({}, { passingScore: -5 })).body.data.passingScore, 0, 'pass mark clamped up');
+
+    const submit = async (answers) => {
+      const res = await api('POST', `/courses/${course.id}/quiz/submit`, { token: A.stu.token, body: { answers } });
+      expectStatus(res, 200, JSON.stringify(answers));
+      return res.body.data.score;
+    };
+    for (const answers of [[], [null], [99], [-1], [0.5], ['0'], [{}], [[0]]]) assert.equal(await submit(answers), 0, JSON.stringify(answers));
+    assert.equal(await submit([0, 0, 0]), 1, 'extra answers do not add marks');
+  });
+
+  test('editing a quiz does not rewrite results that were already stored', async () => {
+    const put = (correctIndex) =>
+      api('PUT', `/courses/${course.id}/quiz`, { token: A.inst.token, body: { questions: [{ prompt: 'Flip', options: ['a', 'b'], correctIndex }] } });
+    await put(0);
+    const before = (await api('POST', `/courses/${course.id}/quiz/submit`, { token: A.stu.token, body: { answers: [0] } })).body.data;
+    await put(1);
+    const stored = (await api('GET', '/quiz-attempts/me', { token: A.stu.token })).body.data.find((a) => a.id === before.id);
+    assert.deepEqual([stored.score, stored.review[0].correctIndex], [1, 0]);
+  });
+
+  test('written answers are capped at 5000 characters; marks for unknown questions are ignored', async () => {
+    await api('PUT', `/courses/${course.id}/quiz`, { token: A.inst.token, body: { questions: [{ type: 'written', prompt: 'Essay' }] } });
+    const sub = (await api('POST', `/courses/${course.id}/quiz/submit`, { token: A.stu.token, body: { answers: ['x'.repeat(6000)] } })).body.data;
+    assert.equal(sub.review[0].answerText.length, 5000);
+    const grade = (body) => api('PUT', `/quiz-attempts/${sub.id}/grade`, { token: A.inst.token, body });
+    const ignored = await grade({ grades: [{ questionIndex: 7, correct: true }, { questionIndex: 0, correct: 'yes' }, null] });
+    expectStatus(ignored, 200);
+    assert.equal(ignored.body.data.status, 'pending_review');
+    expectStatus(await grade({ grades: 'all' }), 400);
+    expectStatus(await api('PUT', '/quiz-attempts/nope/grade', { token: A.inst.token, body: { grades: [{ questionIndex: 0, correct: true }] } }), 404);
+  });
+
+  test('cover upload: no file or two files are refused, a renamed extension is corrected', async () => {
+    const send = async (form) =>
+      (await fetch(`${API}/courses/${course.id}/cover`, { method: 'POST', headers: { Authorization: `Bearer ${A.inst.token}` }, body: form })).status;
+    const empty = new FormData();
+    empty.append('other', 'x');
+    assert.equal(await send(empty), 400, 'no file');
+    const two = new FormData();
+    two.append('files', new Blob([PNG]), 'a.png');
+    two.append('files', new Blob([PNG]), 'b.png');
+    assert.equal(await send(two), 400, 'two files');
+    expectStatus(await uploadCover(A.inst.token, course.id, Buffer.alloc(0)), 400, 'empty file');
+    expectStatus(await uploadCover(A.inst.token, 'nope', PNG), 404, 'unknown course');
+
+    const renamed = await uploadCover(A.inst.token, course.id, PNG, '../../evil.html', 'text/html');
+    expectStatus(renamed, 200);
+    assert.match(renamed.body.data.coverImageUrl, /^\/uploads\/[\w-]+\.png$/, 'stored under a safe name as PNG');
+    const cleared = await api('PUT', `/courses/${course.id}`, { token: A.inst.token, body: { coverImageUrl: '' } });
+    assert.deepEqual([cleared.body.data.coverImageUrl, cleared.body.data.hasUploadedCover], [null, false]);
+  });
+
+  test('unknown records are a 404 on every route', async () => {
+    for (const [method, path, token, body] of [
+      ['GET', '/courses/nope'],
+      ['DELETE', '/courses/nope', A.admin.token],
+      ['GET', '/courses/nope/progress', A.admin.token],
+      ['GET', '/courses/nope/my-progress', A.stu.token],
+      ['GET', '/courses/nope/quiz', A.stu.token],
+      ['POST', '/courses/nope/quiz/submit', A.stu.token, { answers: [] }],
+      ['GET', '/lessons/nope', A.stu.token],
+      ['PUT', '/lessons/nope', A.admin.token, { title: 'Nope' }],
+      ['DELETE', '/lessons/nope', A.admin.token],
+      ['GET', '/blog-posts/nope'],
+      ['PUT', '/blog-posts/nope', A.admin.token, { title: 'Nope' }],
+      ['DELETE', '/blog-posts/nope', A.admin.token],
+      ['GET', '/quiz-attempts/course/nope', A.admin.token],
+    ]) expectStatus(await api(method, path, { token, body }), 404, `${method} ${path}`);
+  });
+});
+
+// ======================================= 10. brute-force protection (last) ===
+describe('10. Login rate limit', () => {
   test('repeated failed logins from one client are throttled (429)', async () => {
     let throttled = false;
     for (let i = 0; i < 15 && !throttled; i++) {
-      const res = await api('POST', '/auth/local', { body: { identifier: `nobody.${RUN}@x.io`, password: 'wrong' } });
+      const res = await api('POST', '/auth/local', { body: { identifier: `nobody.${RUN}@x.io`, password: 'wrong' }, wait: false });
       throttled = res.status === 429;
     }
     assert.ok(throttled, 'expected a 429 within 15 attempts');
+  });
+
+  test('a made-up visitor address without the right secret does not get around the limit', async () => {
+    const body = { identifier: `nobody.${RUN}@x.io`, password: 'wrong' };
+    for (const headers of [
+      { 'X-Visitor-IP': '203.0.113.50' },
+      { 'X-Visitor-IP': '203.0.113.51', 'X-Proxy-Secret': '' },
+      { 'X-Visitor-IP': '203.0.113.52', 'X-Proxy-Secret': 'wrong-secret' },
+    ]) {
+      expectStatus(await api('POST', '/auth/local', { body, headers, wait: false }), 429, JSON.stringify(headers));
+    }
   });
 });
