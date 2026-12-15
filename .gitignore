@@ -22,3 +22,5 @@ video/.hyperframes/
 video/renders/
 video/*.mp4
 video/node_modules/
+video/.waveform-cache/
+video/.thumbnails/

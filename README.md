@@ -24,9 +24,10 @@ Exactly the two pieces the brief mandates, and nothing else.
 | Local services | Docker Compose: Postgres + Mailpit (catches password-reset emails) |
 | Styling | Tailwind CSS |
 
-No extra runtime dependencies: the frontend ships `next`, `react` and `react-dom` only,
-and the backend ships Strapi plus its database drivers. There is no separate API layer,
-state library, ORM, auth library, component library or test framework.
+Few runtime dependencies: the frontend ships `next`, `react`, `react-dom` and `next-themes`
+(light/dark toggle), and the backend ships Strapi, its official email and upload providers,
+and database drivers. There is no separate API layer, state library, ORM, auth library,
+component library or test framework.
 
 ## Repository layout
 

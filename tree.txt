@@ -1,0 +1,65 @@
+Structure
+Generated folders (node_modules, .next) left out.
+
+Tanbirul-Academy/
+├── README.md              setup, API table, permission matrix, deploy guide
+├── requirement.txt        original job brief (not Python deps)
+├── docker-compose.yml     Postgres + Mailpit; whole stack with --profile app
+│
+├── backend/               Strapi 5 → Railway
+│   ├── Dockerfile
+│   ├── config/            server, database, CORS, email/upload plugins
+│   ├── database/migrations/   one-time data repairs, auto-run on boot
+│   ├── public/uploads/    uploaded files
+│   ├── types/generated/   Strapi auto-writes; don't edit
+│   └── src/
+│       ├── index.js       boot: roles → permissions → auth settings → seed
+│       ├── api/           one folder per feature
+│       │   ├── account/           register, "who am I"
+│       │   ├── admin-panel/       stats, user management
+│       │   ├── course/  lesson/  enrollment/
+│       │   ├── lesson-progress/   1 row per completed lesson
+│       │   ├── quiz/  quiz-attempt/
+│       │   └── blog-post/
+│       ├── rbac/          4 roles + permission matrix
+│       ├── policies/      has-role.js, blocks wrong role on route
+│       ├── bootstrap/     code that index.js runs on boot
+│       ├── components/    quiz question shape
+│       ├── extensions/    adds fields to Strapi's user
+│       └── utils/         ownership, response shapes, grading, slugs
+│
+├── frontend/              Next.js 15 → Vercel
+│   ├── Dockerfile
+│   ├── public/            static files
+│   └── src/
+│       ├── middleware.ts  signed-out user → /login
+│       ├── app/           folder = URL
+│       │   ├── courses/  blog/                   public
+│       │   ├── login/  register/  forgot-password/  reset-password/
+│       │   ├── dashboard/                        signed-in landing
+│       │   ├── my-courses/  my-results/  learn/  student
+│       │   ├── manage/                           staff
+│       │   └── admin/                            admin only
+│       ├── actions/       all writes (Server Actions)
+│       ├── components/    forms, nav, cards, buttons
+│       └── lib/           API client, session, reads, types, roles
+│
+├── scripts/               52 API tests + 3 PowerShell smoke scripts
+└── video/                 HyperFrames summary video; app doesn't need it
+
+Inside each api/ feature:
+
+routes/: URL + allowed roles
+controllers/: handle request
+services/: shared logic (some features only)
+content-types/: DB table schema (account and admin-panel have none, no own table)
+
+Why this way
+
+-Backend/frontend split: brief mandates Next.js on Vercel, Strapi on Railway. Separate deploys.
+-api/ by feature: Strapi convention. All quiz code in one place.
+-rbac/ separate: whole matrix readable in one file, synced to DB on boot.
+-3 security layers: permission matrix → route policy → ownership check. Role alone can't express "own courses only", so authz.js compares owner.
+-actions/ writes, lib/data.ts reads: both run on server. JWT stays in httpOnly cookie, browser JS never sees it.
+-lesson-progress/ stores rows, not percent: percent computed on read, so can't go stale.
+-dto.js: strips correct answers before quiz reaches student.
